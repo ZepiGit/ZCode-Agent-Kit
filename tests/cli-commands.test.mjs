@@ -176,8 +176,8 @@ const data = (text) => ({ kind: "data", text });
 
 test("models: the running proxy's list, one id per line, exit 0, asked with the kit key", async () => {
   const { run } = await load("models");
-  const { ctx, requests } = proxyCtx(answerModels(["glm-5.3", "glm-5.2"]));
-  assert.deepEqual(await run(args(["models"]), ctx), { exitCode: 0, records: [data("glm-5.3\nglm-5.2\n")] });
+  const { ctx, requests } = proxyCtx(answerModels(["glm-5.4", "glm-5.2"]));
+  assert.deepEqual(await run(args(["models"]), ctx), { exitCode: 0, records: [data("glm-5.4\nglm-5.2\n")] });
   assert.deepEqual(requests, [{ url: "http://127.0.0.1:19071/v1/models", authorization: "Bearer synthetic-key" }]);
 });
 
@@ -185,28 +185,28 @@ test("models: a down or failing proxy falls back to the registry snapshot, still
   const { run } = await load("models");
   for (const answer of [() => { throw new Error("ECONNREFUSED"); }, () => ({ ok: false, status: 503, json: async () => ({}) })]) {
     const { ctx } = proxyCtx(answer);
-    assert.deepEqual(await run(args(["models"]), ctx), { exitCode: 0, records: [data("glm-5.3\nglm-5.3-flash\n")] });
+    assert.deepEqual(await run(args(["models"]), ctx), { exitCode: 0, records: [data("glm-5.4\nglm-5.3-flash\n")] });
   }
   const unreadableKey = proxyCtx(answerModels(["x"]), { key: () => { throw new Error("ENOENT .proxykey"); } });
-  assert.deepEqual(await run(args(["models"]), unreadableKey.ctx), { exitCode: 0, records: [data("glm-5.3\nglm-5.3-flash\n")] });
+  assert.deepEqual(await run(args(["models"]), unreadableKey.ctx), { exitCode: 0, records: [data("glm-5.4\nglm-5.3-flash\n")] });
   assert.equal(unreadableKey.requests.length, 0);
 });
 
 test("models --json names where the list came from", async () => {
   const { run } = await load("models");
-  const up = proxyCtx(answerModels(["glm-5.3"]));
-  assert.deepEqual(await run(args(["models"], { json: true }), up.ctx), { exitCode: 0, records: [{ kind: "json", value: { models: ["glm-5.3"], source: "proxy" } }] });
+  const up = proxyCtx(answerModels(["glm-5.4"]));
+  assert.deepEqual(await run(args(["models"], { json: true }), up.ctx), { exitCode: 0, records: [{ kind: "json", value: { models: ["glm-5.4"], source: "proxy" } }] });
   const down = proxyCtx(() => { throw new Error("down"); });
-  assert.deepEqual(await run(args(["models"], { json: true }), down.ctx), { exitCode: 0, records: [{ kind: "json", value: { models: ["glm-5.3", "glm-5.3-flash"], source: "registry" } }] });
+  assert.deepEqual(await run(args(["models"], { json: true }), down.ctx), { exitCode: 0, records: [{ kind: "json", value: { models: ["glm-5.4", "glm-5.3-flash"], source: "registry" } }] });
 });
 
 test("models --show-key: the warning goes to stderr and the key alone to stdout, after the list", async () => {
   const { run } = await load("models");
-  const { ctx } = proxyCtx(answerModels(["glm-5.3"]));
+  const { ctx } = proxyCtx(answerModels(["glm-5.4"]));
   assert.deepEqual(await run(args(["models"], { "show-key": true }), ctx), {
     exitCode: 0,
     records: [
-      data("glm-5.3\n"),
+      data("glm-5.4\n"),
       { kind: "text", stream: "stderr", text: "\nlocal proxy key (never share; shown because --show-key was given):\n" },
       data("synthetic-key\n"),
     ],
@@ -216,10 +216,10 @@ test("models --show-key: the warning goes to stderr and the key alone to stdout,
 test("models --show-key with an unreadable key fails after the list: the error carries what was already printed", async () => {
   const { run } = await load("models");
   let reads = 0;
-  const { ctx } = proxyCtx(answerModels(["glm-5.3"]), { key: () => { if (reads++ === 0) return "synthetic-key"; throw new Error("EACCES .proxykey"); } });
+  const { ctx } = proxyCtx(answerModels(["glm-5.4"]), { key: () => { if (reads++ === 0) return "synthetic-key"; throw new Error("EACCES .proxykey"); } });
   await assert.rejects(run(args(["models"], { "show-key": true }), ctx), (err) => {
     assert.equal(err.message, "EACCES .proxykey");
-    assert.deepEqual(err.records, [data("glm-5.3\n"), { kind: "text", stream: "stderr", text: "\nlocal proxy key (never share; shown because --show-key was given):\n" }]);
+    assert.deepEqual(err.records, [data("glm-5.4\n"), { kind: "text", stream: "stderr", text: "\nlocal proxy key (never share; shown because --show-key was given):\n" }]);
     return true;
   });
 });
@@ -437,7 +437,7 @@ test("entry: usage errors from command modules go to stderr only, exit 2", async
 test("entry: a command that throws after collecting records prints them first, then the error, exit 2", async () => {
   assert.deepEqual(await cli(["models", "--show-key"]), {
     code: 2,
-    stdout: "glm-5.3\nglm-5.3-flash\n",
+    stdout: "glm-5.4\nglm-5.3-flash\n",
     stderr: `\nlocal proxy key (never share; shown because --show-key was given):\nzcode-kit: ENOENT: no such file or directory, open '${join("<root>", ".proxykey")}'\n`,
   });
 });
@@ -604,7 +604,7 @@ test("accounts: the proxy CLI's exit code passes through for every forwarded sub
     [["accounts", "pause", "work"], {}, ["auth", "accounts", "pause", "work"]],
     [["accounts", "resume", "work"], {}, ["auth", "accounts", "resume", "work"]],
     [["accounts", "unlock"], { force: true }, ["auth", "accounts", "unlock", "--force"]],
-    [["accounts", "explain"], { model: "glm-5.3", operation: "inference", json: true }, ["auth", "accounts", "explain", "--model", "glm-5.3", "--operation", "inference", "--json"]],
+    [["accounts", "explain"], { model: "glm-5.4", operation: "inference", json: true }, ["auth", "accounts", "explain", "--model", "glm-5.4", "--operation", "inference", "--json"]],
     [["accounts", "doctor"], { json: true }, ["auth", "accounts", "doctor", "--json"]],
     [["accounts", "quota"], {}, ["auth", "accounts", "quota"]],
     [["accounts", "health"], { json: true }, ["auth", "accounts", "health", "--json"]],
@@ -775,6 +775,21 @@ test("integrate --dry-run: what would be written is streamed, nothing is written
   assert.deepEqual(progress.slice(0, 2), ["out:== integrate opencode: DRY RUN (no changes written) ==", "out:  detected: no"]);
   assert.ok(progress.length > 2, "the adapter's plan is shown");
   assert.deepEqual(readdirSync(kit.home), [], "a dry run writes nothing into HOME");
+});
+
+test("integrate --dry-run lists the move of a pre-GLM-5.4 kit config to glm-5.4 as a would-write and leaves the config as it is", async (t) => {
+  const { run } = await load("integrate");
+  const kit = await tempKit(t);
+  const current = readFileSync(kit.config, "utf8");
+  const legacy = current.replace(/defaultModel: glm-5\.4(\r?\n)models:\1  - glm-5\.4\1/, "defaultModel: glm-5.3$1models:$1  - glm-5.3$1");
+  assert.notEqual(legacy, current, "the template carries the glm-5.4 model lines");
+  writeFileSync(kit.config, legacy);
+  const { ctx, progress } = fakeCtx({ kit });
+  assert.deepEqual(await run(args(["integrate", "opencode"], { "dry-run": true }), ctx), { exitCode: 0, records: [] });
+  assert.ok(progress.includes(`out:  would write  ${kit.config}`), `the config is in the plan:\n${progress.join("\n")}`);
+  // That no "moved to glm-5.4" line is logged under a dry run is the helper's
+  // test (tests/crlf-writers.test.mjs); here the line would go to console.log.
+  assert.equal(readFileSync(kit.config, "utf8"), legacy, "the config is unchanged");
 });
 
 test("integrate from a source checkout without the opt-in is refused before any write (exit 2 at the entry)", async (t) => {

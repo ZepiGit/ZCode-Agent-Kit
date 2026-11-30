@@ -49,7 +49,7 @@ phase = "A-lines";
 mark("A-start");
 const nA = LONG ? 1_000_000 : 100_000;
 for (let i = 0; i < nA; i++) {
-  pane.push(`[req ${i}] POST /v1/messages 200 glm-5.3 in=1234 out=56 ${i % 7 === 0 ? "\x1b[33mwarn\x1b[0m" : ""}`, i % 50 === 0 ? "warn" : "info");
+  pane.push(`[req ${i}] POST /v1/messages 200 glm-5.4 in=1234 out=56 ${i % 7 === 0 ? "\x1b[33mwarn\x1b[0m" : ""}`, i % 50 === 0 ? "warn" : "info");
   if (i % 100 === 0) buildFrame(state(120, 40));
   progress += 1;
   if ((i + 1) % 25_000 === 0) { mark(`A-after-${i + 1}`, { lines: pane.count }); await Bun.sleep(0); }

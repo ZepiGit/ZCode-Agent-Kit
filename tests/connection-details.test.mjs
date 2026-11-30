@@ -12,13 +12,13 @@ import { createManager } from "../proxy/zcode-proxy-manager.mjs";
 const KEY = "kit-test-key-Synthetic123";
 
 test("formatter: URLs derive from the port, the key is shown only when reveal is true, output is plain text", () => {
-  const revealed = connectionDetailsLines({ port: 18457, key: KEY, models: ["glm-5.3", "glm-5.3-flash"], source: "running", reveal: true });
+  const revealed = connectionDetailsLines({ port: 18457, key: KEY, models: ["glm-5.4", "glm-5.3-flash"], source: "running", reveal: true });
   const text = revealed.join("\n");
   assert.match(text, /OpenAI-compatible base URL:\s+http:\/\/127\.0\.0\.1:18457\/v1/);
   assert.match(text, /Anthropic-compatible base URL: http:\/\/127\.0\.0\.1:18457 /);
   assert.match(text, /POST \/v1\/messages/); assert.match(text, /POST \/responses/);
   assert.ok(text.includes(`API key (Bearer / x-api-key):  ${KEY}`));
-  assert.match(text, /Model IDs:\s+glm-5\.3, glm-5\.3-flash/);
+  assert.match(text, /Model IDs:\s+glm-5\.4, glm-5\.3-flash/);
   assert.match(text, /running and verified/);
   assert.doesNotMatch(text, /Start the proxy first/);
   const redacted = connectionDetailsLines({ port: 8457, key: KEY, source: "configured", reveal: false }).join("\n");
@@ -26,7 +26,7 @@ test("formatter: URLs derive from the port, the key is shown only when reveal is
   assert.ok(redacted.includes(REDACTED_KEY));
   assert.match(redacted, /from configuration; proxy not verified running/);
   assert.match(redacted, /Start the proxy first: zcode-kit proxy start/);
-  assert.match(redacted, /glm-5\.3, glm-5\.3-flash/, "default model ids");
+  assert.match(redacted, /glm-5\.4, glm-5\.3-flash/, "default model ids");
   for (const line of [...revealed, ...redacted.split("\n")]) {
     assert.doesNotMatch(line, /\x1b\[/, "no ANSI escapes");
     assert.doesNotMatch(line, /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}️]/u, "no emojis or symbol glyphs");
@@ -92,8 +92,8 @@ test("configuredModelIds reads the config list and falls back to the registry sn
   const dir = mkdtempSync(join(tmpdir(), "kit-conn-cfg-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const cfg = join(dir, "config.yaml");
-  writeFileSync(cfg, "server:\n  port: 1\nmodels:\n  - glm-5.3\n  - \"glm-5.3-flash\"\n  - glm-4.7\nidentity:\n  appVersion: \"3.11.2\"\n");
-  assert.deepEqual(configuredModelIds(cfg), ["glm-5.3", "glm-5.3-flash", "glm-4.7"]);
+  writeFileSync(cfg, "server:\n  port: 1\nmodels:\n  - glm-5.4\n  - \"glm-5.3-flash\"\n  - glm-4.7\nidentity:\n  appVersion: \"3.11.2\"\n");
+  assert.deepEqual(configuredModelIds(cfg), ["glm-5.4", "glm-5.3-flash", "glm-4.7"]);
   writeFileSync(cfg, "server:\n  port: 1\n");
   assert.deepEqual(configuredModelIds(cfg), DEFAULT_MODEL_IDS);
   assert.deepEqual(configuredModelIds(join(dir, "missing.yaml")), DEFAULT_MODEL_IDS);
@@ -107,7 +107,7 @@ afterEach(() => { if (server) { server.closeAllConnections?.(); server.close(); 
 function kitRoot(port) {
   const root = mkdtempSync(join(tmpdir(), "kit-conn-mgr-"));
   mkdirSync(join(root, "proxy")); mkdirSync(join(root, "logs"));
-  writeFileSync(join(root, "proxy", "config.yaml"), `server:\n  host: 127.0.0.1\n  port: ${port}\nmodels:\n  - glm-5.3\n  - glm-5.3-flash\n`);
+  writeFileSync(join(root, "proxy", "config.yaml"), `server:\n  host: 127.0.0.1\n  port: ${port}\nmodels:\n  - glm-5.4\n  - glm-5.3-flash\n`);
   writeFileSync(join(root, ".proxykey"), KEY + "\n");
   return root;
 }
@@ -180,7 +180,7 @@ test("status --json: a stopped proxy reports configured values, a foreign port r
   assert.equal(d.health, "down");
   assert.equal(d.connection.source, "configured");
   assert.equal(d.connection.modelsSource, "config");
-  assert.deepEqual(d.connection.models, ["glm-5.3", "glm-5.3-flash"]);
+  assert.deepEqual(d.connection.models, ["glm-5.4", "glm-5.3-flash"]);
   assert.equal(d.quota, null);
   server = await mockProxy({ mode: "wrong-key" });
   const foreignRoot = kitRoot(server.address().port);
@@ -202,7 +202,7 @@ test("status on a stopped proxy labels configured values and never claims a runn
   assert.match(r.text, /health:\s+down/);
   assert.match(r.text, /from configuration; proxy not verified running/);
   assert.doesNotMatch(r.text, /running and verified/);
-  assert.match(r.text, /Model IDs:\s+glm-5\.3, glm-5\.3-flash/, "configured list when nothing runs");
+  assert.match(r.text, /Model IDs:\s+glm-5\.4, glm-5\.3-flash/, "configured list when nothing runs");
   assert.ok(!r.text.includes(KEY));
 });
 

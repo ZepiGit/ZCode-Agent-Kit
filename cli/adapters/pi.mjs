@@ -26,8 +26,8 @@ function zcodeProvider(ctx) {
     apiKey: `!node "${rootPath}/proxy/resolve-zcode-proxy-key.mjs"`,
     models: [
       {
-        id: "glm-5.3",
-        name: "GLM-5.3",
+        id: "glm-5.4",
+        name: "GLM-5.4",
         reasoning: true,
         input: ["text"],
         contextWindow: 1000000,
@@ -123,7 +123,7 @@ export default {
     try {
       const doc = parseJsonc(readFileSync(modelsJson, "utf8"));
       const ids = (doc.providers?.zcode?.models ?? []).map((m) => m.id);
-      return [{ name: "pi provider registered", ok: ids.includes("glm-5.3") && ids.includes("glm-5.3-flash"), detail: `models: ${ids.join(", ")}` }];
+      return [{ name: "pi provider registered", ok: ids.includes("glm-5.4") && ids.includes("glm-5.3-flash"), detail: `models: ${ids.join(", ")}` }];
     } catch (err) {
       return [{ name: "pi provider registered", ok: false, detail: err.message }];
     }

@@ -33,9 +33,9 @@ providers:
   bigmodel:
     anthropicBase: "https://open.bigmodel.cn/api/anthropic"
     openaiBase: "https://open.bigmodel.cn/api/coding/paas/v4"
-defaultModel: glm-5.3
+defaultModel: glm-5.4
 models:
-  - glm-5.3
+  - glm-5.4
   - glm-5.3-flash
 identity:
   appVersion: "3.14.3"
@@ -61,7 +61,10 @@ claim:
   # Empty prefers Builder Event tokens, then highest-priority campaigns.
   planId: ""
 
-# Off-peak queue deliberately disabled.
+# Off-peak queue deliberately disabled. It is a coding-plan feature and serves
+# GLM-5.3 and GLM-5.3-Flash only: before enabling it, also set
+# async.defaultModel (for example glm-5.3-flash), since a request without a
+# model otherwise falls back to defaultModel above.
 # Optional CAPTCHA egress proxy (only for CAPTCHA requests; ambient
 # HTTP_PROXY/HTTPS_PROXY variables are ignored):
 #   ZCODE_PROXY_UPSTREAM_PROXY=http://proxy.example:8080

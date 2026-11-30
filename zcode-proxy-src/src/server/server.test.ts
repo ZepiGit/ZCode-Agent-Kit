@@ -99,6 +99,15 @@ describe("server routing", () => {
     expect(body.data[0].object).toBe("model");
   });
 
+  it("GET /v1/models lists the configured models in the configured order, once each, unknown ids left out", async () => {
+    const config = makeConfig({ auth: {}, models: ["glm-5.4", "glm-5.3-flash", "glm-5.4", "not-in-registry"] });
+    const handler = createFetchHandler({ config, auth: oauthAuth("test"), fetchImpl: mockUpstream() });
+
+    const resp = await handler(new Request("http://localhost/v1/models", { method: "GET" }));
+    const body = await resp.json();
+    expect(body.data.map((m: { id: string }) => m.id)).toEqual(["glm-5.4", "glm-5.3-flash"]);
+  });
+
   it("POST /v1/chat/completions forwards to upstream", async () => {
     const config = makeConfig();
     const auth = oauthAuth();

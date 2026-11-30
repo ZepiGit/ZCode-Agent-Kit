@@ -33,9 +33,9 @@ function pane(n: number) {
   p.push("zcode-proxy listening on http://127.0.0.1:18458");
   p.push("  provider: zai · plan: start-plan · models: 2 available");
   for (let i = 1; i <= n; i++) {
-    if (i % 9 === 0) p.push(`r${String(i).padStart(3, "0")} ANT glm-5.3 429 batch 233ms  rate limited — retry in 30s`, "warn");
+    if (i % 9 === 0) p.push(`r${String(i).padStart(3, "0")} ANT glm-5.4 429 batch 233ms  rate limited — retry in 30s`, "warn");
     else if (i % 13 === 0) p.push(`r${String(i).padStart(3, "0")} OAI glm-5.3-flash 502 stream 1.2s  upstream error: 上游服务暂时不可用 (provider_1305)`, "error");
-    else p.push(`r${String(i).padStart(3, "0")} ${i % 2 ? "ANT glm-5.3" : "OAI glm-5.3-flash"} 200 stream ${300 + i * 7}ms→${(2 + i / 10).toFixed(1)}s ${400 + i * 31}tok ${150 + i}t/s`);
+    else p.push(`r${String(i).padStart(3, "0")} ${i % 2 ? "ANT glm-5.4" : "OAI glm-5.3-flash"} 200 stream ${300 + i * 7}ms→${(2 + i / 10).toFixed(1)}s ${400 + i * 31}tok ${150 + i}t/s`);
   }
   return p;
 }

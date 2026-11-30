@@ -271,7 +271,7 @@ test("continue adapter appends managed models block, keeps existing models", asy
   const r1 = await runAdapter("continue", home);
   const text = readFileSync(join(cont, "config.yaml"), "utf8");
   assert.match(text, /name: GPT/, "existing model kept");
-  assert.match(text, /ZCode GLM-5\.3/);
+  assert.match(text, /ZCode GLM-5\.4\b/);
   assert.ok(text.includes(`apiKey: ${JSON.stringify(r1.ctx.key())}`), "managed models use the actual local proxy key");
   assert.ok(!r1.logs.join("\n").includes(r1.ctx.key()), "local proxy key is never logged");
   assert.match(text, /# >>> zcode-kit managed models/);
@@ -732,7 +732,7 @@ test("models --json admits the registry fallback when the proxy is down (no fake
     writeFileSync(join(root, "proxy", "config.yaml"), `provider: zai\nserver:\n  port: ${freePort}\n`);
     const out = JSON.parse(await miniSpawn(root, ["models", "--json"]));
     assert.equal(out.source, "registry", "registry fallback must not be labeled as 'proxy'");
-    assert.ok(out.models.includes("glm-5.3"), "fallback list comes from the MODELS registry");
+    assert.ok(out.models.includes("glm-5.4"), "fallback list comes from the kit model registry");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

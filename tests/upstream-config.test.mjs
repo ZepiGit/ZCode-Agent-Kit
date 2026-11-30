@@ -26,9 +26,9 @@ const RELEASE = {
     providerConfigRules: {
       templateRules: [],
       providerRules: [
-        rule("individual-coding-plan", "zai", "https://api.z.ai/api/anthropic", ["GLM-5.3", "GLM-5.3-Flash"]),
-        rule("start-plan", "zai", "https://zcode.z.ai/api/v1/zcode-plan/anthropic", ["GLM-5.3-Flash", "GLM-5.2"]),
-        rule("individual-coding-plan", "bigmodel", "https://open.bigmodel.cn/api/anthropic", ["GLM-5.3"]),
+        rule("individual-coding-plan", "zai", "https://api.z.ai/api/anthropic", ["GLM-5.4", "GLM-5.3", "GLM-5.3-Flash"]),
+        rule("start-plan", "zai", "https://zcode.z.ai/api/v1/zcode-plan/anthropic", ["GLM-5.4", "GLM-5.3-Flash", "GLM-5.2", "GLM-5-Turbo"]),
+        rule("individual-coding-plan", "bigmodel", "https://open.bigmodel.cn/api/anthropic", ["GLM-5.4", "GLM-5.3"]),
       ],
     },
     modelConfigRules: {},
@@ -56,7 +56,7 @@ async function vendor(routes) {
 }
 const releaseRoutes = (url, origin) => url.pathname === "/release.json" ? RELEASE
   : { code: 0, data: { configs: { builtin_provider_config_json: `${origin}/release.json` } } };
-function config(dir, { provider = "zai", plan = "start-plan", appVersion = "3.14.3", models = ["glm-5.3", "glm-5.3-flash"] } = {}) {
+function config(dir, { provider = "zai", plan = "start-plan", appVersion = "3.14.3", models = ["glm-5.4", "glm-5.3-flash"] } = {}) {
   const path = join(dir, "config.yaml");
   writeFileSync(path, `provider: ${provider}\nplan: ${plan}\nmodels:\n${models.map((m) => `  - ${m}\n`).join("")}identity:\n  appVersion: "${appVersion}"\n`);
   return path;
@@ -92,8 +92,13 @@ test("release shape: matching base PASS, moved base FAIL with the new URL, model
   const pass = await upstreamChecks(config(dir, { plan: "start-plan" }), { env });
   assert.equal(pass[0].ok, true, JSON.stringify(pass));
   assert.match(pass[0].detail, /remote provider release rev 23/);
-  assert.equal(pass[1].ok, null, "glm-5.3 is not offered for start-plan: informational");
-  assert.match(pass[1].detail, /glm-5\.3\b/);
+  assert.equal(pass[1].ok, true, "the kit default models are offered for start-plan");
+  assert.match(pass[1].detail, /glm-5\.4/);
+  // A config that predates the GLM-5.4 migration still names glm-5.3, which
+  // the start plan no longer offers: informational, never a hard FAIL.
+  const legacy = await upstreamChecks(config(dir, { plan: "start-plan", models: ["glm-5.3", "glm-5.3-flash"] }), { env });
+  assert.equal(legacy[1].ok, null, "glm-5.3 is not offered for start-plan: informational");
+  assert.match(legacy[1].detail, /for this plan: glm-5\.3 \(offered:/, "only glm-5.3 is reported missing; glm-5.3-flash is offered");
   assert.equal(v.requests[0].path, "/api/v1/client/configs");
   assert.deepEqual(v.requests[0].query, { app_version: "3.14.3", platform: "win32-x64" });
   for (const r of v.requests) assert.equal(r.headers.authorization, undefined);

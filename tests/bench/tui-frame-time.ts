@@ -24,16 +24,16 @@ const LINES = 2000;
 
 function asciiLine(i: number): string {
   const id = `r${String(i).padStart(4, "0")}`;
-  if (i % 9 === 0) return `${id} ANT glm-5.3 429 batch 233ms  rate limited - retry in 30s`;
+  if (i % 9 === 0) return `${id} ANT glm-5.4 429 batch 233ms  rate limited - retry in 30s`;
   if (i % 13 === 0) return `${id} OAI glm-5.3-flash 502 stream 1.2s  upstream error: {"error":{"code":"1305","message":"service temporarily unavailable, please retry later"}} trace=${"ab12".repeat(12)}`;
-  return `${id} ${i % 2 ? "ANT glm-5.3" : "OAI glm-5.3-flash"} 200 stream ${300 + i * 7}ms->${(2 + i / 10).toFixed(1)}s ${400 + i * 31}tok ${150 + i}t/s`;
+  return `${id} ${i % 2 ? "ANT glm-5.4" : "OAI glm-5.3-flash"} 200 stream ${300 + i * 7}ms->${(2 + i / 10).toFixed(1)}s ${400 + i * 31}tok ${150 + i}t/s`;
 }
 
 function mixedLine(i: number): string {
   const id = `r${String(i).padStart(4, "0")}`;
   switch (i % 5) {
-    case 0: return `${id} OAI glm-5.3 502 上游服务暂时不可用 (provider_1305) 请稍后重试 ✅ 完成 日志`;
-    case 1: return `${id} ANT glm-5.3 200 ❤️ thanks 👍🏽 🧑‍🌾 farmer 👨‍👩‍👧 family 🇩🇪🇫🇷 flags`;
+    case 0: return `${id} OAI glm-5.4 502 上游服务暂时不可用 (provider_1305) 请稍后重试 ✅ 完成 日志`;
+    case 1: return `${id} ANT glm-5.4 200 ❤️ thanks 👍🏽 🧑‍🌾 farmer 👨‍👩‍👧 family 🇩🇪🇫🇷 flags`;
     case 2: return `${id} 한국어 응답 오류 ⌚ 시간 초과 — 재시도 中文 テスト ｶﾀｶﾅ ＡＢＣ`;
     case 3: return `${id} café e\u0301 naïve שָׁלוֹם नमस्ते 🚀 launch ⭐ star 🟢 ok 🫠`;
     default: return `${id} mixed 日本語のログ行 with ascii tail and emoji 🎉🎉 and more text to overflow`;

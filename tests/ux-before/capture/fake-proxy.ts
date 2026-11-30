@@ -83,7 +83,7 @@ if (args[0] !== "serve") {
       switch (url.pathname) {
         case "/health": return json(health);
         case "/quota": return json({ provider: "zai", serverTime: NOW / 1000, jwt: { ageHours: 5.2, issuedAt: Math.floor(Date.now() / 1000) - 18720 }, balances, claimablePlans: [], errors: [], asOf: new Date(NOW).toISOString(), cached: false });
-        case "/v1/models": return json({ object: "list", data: [{ id: "glm-5.3", object: "model" }, { id: "glm-5.3-flash", object: "model" }] });
+        case "/v1/models": return json({ object: "list", data: [{ id: "glm-5.4", object: "model" }, { id: "glm-5.3-flash", object: "model" }] });
         case "/accounts/status": return json({ schemaVersion: 1, source: "live-runtime", activeAccountId: "work", accounts: [
           { id: "work", state: "ready", provider: "zai", plan: "coding-plan", lastUsedAt: NOW - 120_000, exhaustedUntil: null },
           { id: "personal", state: "exhausted", provider: "zai", plan: "start-plan", lastUsedAt: NOW - 7_200_000, exhaustedUntil: NOW + 3_600_000 },
@@ -119,9 +119,9 @@ if (args[0] !== "serve") {
     if (!fault?.startsWith("never-ready")) console.log("UX_LISTENER_READY");
   }
   // Seed the log so `proxy logs` has representative content (compact format).
-  log("r001 ANT glm-5.3 200 stream 812ms→6.4s 1830tok 286t/s");
+  log("r001 ANT glm-5.4 200 stream 812ms→6.4s 1830tok 286t/s");
   log("r002 OAI glm-5.3-flash 200 stream 390ms→2.1s 402tok 191t/s");
-  log("r003 ANT glm-5.3 429 batch 233ms");
+  log("r003 ANT glm-5.4 429 batch 233ms");
   log("[captcha] solver recycled (rss-budget) generation=3");
   log("r004 OAI glm-5.3-flash 200 batch 412ms 18tok 44t/s");
 }

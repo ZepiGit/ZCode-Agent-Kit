@@ -457,6 +457,19 @@ describe("translateRequestOpenAIToAnthropic", () => {
     expect(result.thinking).toEqual({ type: "disabled" });
   });
 
+  it("keeps explicit disabled thinking for glm-5.4: only glm-5.3-flash is forced to think", () => {
+    const req = {
+      model: "glm-5.4",
+      messages: [{ role: "user", content: "Hi" }],
+      thinking: { type: "disabled" },
+    } as OpenAIChatRequest;
+
+    const result = translateRequestOpenAIToAnthropic(req);
+
+    expect(result.thinking).toEqual({ type: "disabled" });
+    expect(result.output_config).toBeUndefined();
+  });
+
   it("preserves explicit Anthropic thinking budget from OpenAI-compatible extra body", () => {
     const req = {
       model: "glm-5.2",
@@ -493,6 +506,20 @@ describe("translateRequestOpenAIToAnthropic", () => {
     it("glm-5.3-flash: reasoning_effort:'high' also sets BOTH fields (previously got no thinking field at all)", () => {
       const req: OpenAIChatRequest = {
         model: "glm-5.3-flash",
+        messages: [{ role: "user", content: "Hi" }],
+        reasoning_effort: "high",
+        max_tokens: 40_000,
+      };
+
+      const result = translateRequestOpenAIToAnthropic(req);
+
+      expect(result.output_config).toEqual({ effort: "high" });
+      expect(result.thinking).toEqual({ type: "enabled", budget_tokens: 16_000 });
+    });
+
+    it("glm-5.4: the family contract applies unchanged (same levels, budgets mirrored from the 5.3 wire capture)", () => {
+      const req: OpenAIChatRequest = {
+        model: "glm-5.4",
         messages: [{ role: "user", content: "Hi" }],
         reasoning_effort: "high",
         max_tokens: 40_000,
@@ -621,6 +648,20 @@ describe("translateRequestOpenAIToAnthropic", () => {
       // fitGlm53Budget(32_000, 4096) clamped the thinking budget down to
       // 4095 — nearly the entire response allowance, leaving ~1 token for
       // the answer. A model-aware default fixes that at the source.
+      expect(result.max_tokens).toBe(128_000);
+      expect(result.thinking).toEqual({ type: "enabled", budget_tokens: 32_000 });
+      expect(result.output_config).toEqual({ effort: "max" });
+    });
+
+    it("client omits max_tokens on glm-5.4: the catalog entry gives the same model-aware default (128,000)", () => {
+      const req: OpenAIChatRequest = {
+        model: "glm-5.4",
+        messages: [{ role: "user", content: "Hi" }],
+        reasoning_effort: "max",
+      };
+
+      const result = translateRequestOpenAIToAnthropic(req);
+
       expect(result.max_tokens).toBe(128_000);
       expect(result.thinking).toEqual({ type: "enabled", budget_tokens: 32_000 });
       expect(result.output_config).toEqual({ effort: "max" });

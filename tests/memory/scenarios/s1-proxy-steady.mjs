@@ -74,7 +74,7 @@ export async function run(ctx) {
   async function stalledReader(i) {
     // Raw socket: send a streaming request for a ~4 MB answer, never read,
     // then disconnect. Exercises the server's drain wait on a dead client.
-    const body = JSON.stringify({ model: "glm-5.3", max_tokens: 64, stream: true, messages: [{ role: "user", content: `[[mock:big:4096]] stalled ${i}` }] });
+    const body = JSON.stringify({ model: "glm-5.4", max_tokens: 64, stream: true, messages: [{ role: "user", content: `[[mock:big:4096]] stalled ${i}` }] });
     await new Promise((resolveSock) => {
       const sock = net.connect(kit.port, "127.0.0.1", () => {
         sock.write(`POST /v1/messages HTTP/1.1\r\nhost: 127.0.0.1:${kit.port}\r\nauthorization: Bearer ${kit.key}\r\ncontent-type: application/json\r\ncontent-length: ${Buffer.byteLength(body)}\r\n\r\n${body}`);
@@ -88,7 +88,7 @@ export async function run(ctx) {
   async function drainedReader(i) {
     // The stalled reader's request on the same raw socket, read to the end of
     // its chunked answer: the cost of moving the same bytes with nobody stalling.
-    const body = JSON.stringify({ model: "glm-5.3", max_tokens: 64, stream: true, messages: [{ role: "user", content: `[[mock:big:4096]] drained ${i}` }] });
+    const body = JSON.stringify({ model: "glm-5.4", max_tokens: 64, stream: true, messages: [{ role: "user", content: `[[mock:big:4096]] drained ${i}` }] });
     await new Promise((resolveSock, rejectSock) => {
       let tail = "";
       const sock = net.connect(kit.port, "127.0.0.1", () => {
@@ -102,7 +102,7 @@ export async function run(ctx) {
   }
 
   async function one(i, kind) {
-    const model = kind === "image" || i % 3 === 0 ? "glm-5.3-flash" : "glm-5.3";
+    const model = kind === "image" || i % 3 === 0 ? "glm-5.3-flash" : "glm-5.4";
     const tag = (m) => `[[mock:${m}]] request ${i}`;
     switch (kind) {
       case "chat": return (await post("/v1/chat/completions", { model, messages: [{ role: "user", content: tag("ok") }] })).text();

@@ -45,7 +45,7 @@
 [1mUpstream[0m [2m───────────────────────────────────────────────────────────────────────[0m
   [32m✓ PASS[0m  upstream gateway (zai, start-plan)  [2mhttps://zcode.z.ai/api/v1/zcode-plan/anthropic matches the remote provider[0m
                                               [2mrelease rev 23[0m
-  [2m– SKIP[0m  upstream models (start-plan)        [2mconfigured but not offered to the ZCode client for this plan: glm-5.3[0m
+  [2m– SKIP[0m  upstream models (start-plan)        [2mconfigured but not offered to the ZCode client for this plan: glm-5.4[0m
                                               [2m(offered: glm-5.3-flash, glm-5.2) — may still work; informational[0m
 
 doctor: [31m2 failed[0m, [32m15 passed[0m, [2m9 skipped[0m → exit 1

@@ -315,7 +315,7 @@ export function buildTools(ctx: ToolContext): ToolSpec[] {
         expectedRevision: { type: "integer", minimum: 0 },
         workspacePath: { type: "string", description: "Required for scope=workspace (and used for catalog validation)" },
         sessionId: { type: "string", description: "Required for scope=session" },
-        model: { type: "string", description: "providerId/modelId, e.g. zai/GLM-5.3" },
+        model: { type: "string", description: "providerId/modelId, e.g. zai/GLM-5.4" },
         thoughtLevel: { type: "string", description: "Model-specific reasoning level (see catalog reasoning.levels)" },
         mode: { type: "string", enum: ["build", "edit", "plan", "yolo"] },
       },

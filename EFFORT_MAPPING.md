@@ -7,7 +7,7 @@ clients send.
 
 | Model | Supported effort levels | Default |
 |---|---|---|
-| GLM-5.3 | `low`, `high`, `max` | `max` |
+| GLM-5.4 | `low`, `high`, `max` | `max` |
 | GLM-5.3-Flash | `low`, `high`, `max` | `max` |
 
 The OMP integration writes these levels and the default into its provider
@@ -22,8 +22,8 @@ proxy changes neither, apart from the Flash rule below.
 ## Values from OpenAI-compatible clients
 
 A client on the OpenAI-compatible endpoint sends `reasoning_effort`; on the
-Responses endpoint it is `reasoning.effort`. For the GLM-5.3 models the proxy
-maps the value to the three levels:
+Responses endpoint it is `reasoning.effort`. For GLM-5.4, GLM-5.3-Flash and
+GLM-5.3 the proxy maps the value to the three levels:
 
 | `reasoning_effort` | Level |
 |---|---|

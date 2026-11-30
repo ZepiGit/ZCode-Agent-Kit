@@ -52,7 +52,7 @@ function driveSetup(ui, log) {
   ui.dataLine("    OpenAI-compatible base URL:    http://127.0.0.1:8457/v1   (POST /chat/completions, POST /responses, GET /models)");
   ui.dataLine("    Anthropic-compatible base URL: http://127.0.0.1:8457      (POST /v1/messages)");
   ui.dataLine("    API key (Bearer / x-api-key):  (redacted: not an interactive terminal — print it with: zcode-kit models --show-key)");
-  ui.dataLine("    Model IDs:                     glm-5.3, glm-5.3-flash");
+  ui.dataLine("    Model IDs:                     glm-5.4, glm-5.3-flash");
   return log;
 }
 

@@ -7,7 +7,7 @@ die Werte anderer Clients zuordnet.
 
 | Modell | Unterstützte Effort-Stufen | Standard |
 |---|---|---|
-| GLM-5.3 | `low`, `high`, `max` | `max` |
+| GLM-5.4 | `low`, `high`, `max` | `max` |
 | GLM-5.3-Flash | `low`, `high`, `max` | `max` |
 
 Die OMP-Integration schreibt diese Stufen und den Standard in ihren
@@ -22,8 +22,8 @@ Der Proxy ändert beides nicht, abgesehen von der Flash-Regel unten.
 ## Werte von OpenAI-kompatiblen Clients
 
 Ein Client am OpenAI-kompatiblen Endpunkt sendet `reasoning_effort`; am
-Responses-Endpunkt ist es `reasoning.effort`. Für die GLM-5.3-Modelle ordnet
-der Proxy den Wert den drei Stufen zu:
+Responses-Endpunkt ist es `reasoning.effort`. Für GLM-5.4, GLM-5.3-Flash und
+GLM-5.3 ordnet der Proxy den Wert den drei Stufen zu:
 
 | `reasoning_effort` | Stufe |
 |---|---|

@@ -162,7 +162,7 @@ async function stopChild(child, how) {
  * they arrived. A final ping proves nothing else was pending: any line the
  * bridge wrote that no request explains would sit before the ping's answer.
  */
-export async function recordStdioSession(session) {
+export async function recordStdioSession(session, normalizeAnswer = (_request, text) => text) {
   const dataDir = freshDataDir("stdio");
   const child = spawn(process.execPath, bridgeArgs(dataDir, ["--stdio"]), {
     stdio: ["pipe", "pipe", "ignore"],
@@ -196,7 +196,9 @@ export async function recordStdioSession(session) {
         await lineCount(expected);
       }
     }
-    return { name: session.name, send: session.send, received: lines.slice(0, -1).map(pin), end: lines.at(-1) };
+    const asked = session.send.filter((line) => JSON.parse(line).id !== undefined);
+    const received = lines.slice(0, -1).map((line, i) => pin(normalizeAnswer(asked[i], line)));
+    return { name: session.name, send: session.send, received, end: lines.at(-1) };
   } finally {
     await stopChild(child, () => child.stdin.end());
     fs.rmSync(dataDir, { recursive: true, force: true });
@@ -226,7 +228,7 @@ function httpExchange(port, request) {
         for (let i = 0; i < res.rawHeaders.length; i += 2) {
           if (!VOLATILE_HEADERS.has(res.rawHeaders[i].toLowerCase())) shown.push(`${res.rawHeaders[i]}: ${res.rawHeaders[i + 1]}`);
         }
-        resolve({ status: res.statusCode, headers: shown.sort(), body: pin(Buffer.concat(chunks).toString("utf8")) });
+        resolve({ status: res.statusCode, headers: shown.sort(), body: Buffer.concat(chunks).toString("utf8") });
       });
     });
     req.on("error", reject);
@@ -237,7 +239,7 @@ function httpExchange(port, request) {
 }
 
 /** Every request of `requests` against one HTTP bridge, one at a time, each on its own connection. */
-export async function recordHttp(requests = HTTP_REQUESTS) {
+export async function recordHttp(requests = HTTP_REQUESTS, normalizeAnswer = (_request, text) => text) {
   const dataDir = freshDataDir("http");
   const probe = net.createServer();
   await new Promise((r) => probe.listen(0, "127.0.0.1", r));
@@ -259,7 +261,7 @@ export async function recordHttp(requests = HTTP_REQUESTS) {
       const { name, ...sent } = request;
       const answer = await httpExchange(port, request);
       // The port is chosen per run; it appears in no answer, only in what was sent.
-      out.push({ name, request: sent, response: answer });
+      out.push({ name, request: sent, response: { ...answer, body: pin(normalizeAnswer(request.body, answer.body)) } });
     }
     return out;
   } finally {

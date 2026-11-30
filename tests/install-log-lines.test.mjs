@@ -4,9 +4,9 @@
 //
 // The fixture (tests/fixtures/install-log-old-verbose.txt) is the full
 // verbose output of `setup --harness omp` on a fresh fake home, captured from
-// the pre-ticket-43 code and normalised (paths, port, transaction id). The
-// test runs the same scenario against the current code, reads install.log and
-// compares line sets after the same normalisation.
+// the pre-ticket-43 code and normalised (paths, port, transaction id). Only
+// the Model IDs line tracks the kit default. The test runs the same scenario
+// against the current code and compares line sets after the same normalisation.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync, existsSync, realpathSync } from "node:fs";

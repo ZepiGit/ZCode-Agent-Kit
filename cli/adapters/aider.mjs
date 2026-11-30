@@ -1,6 +1,6 @@
 // Adapter: Aider — process-local environment via the kit launcher
 // (bin/zcode-aider.cmd|.sh): OPENAI_API_BASE + OPENAI_API_KEY + default model
-// openai/glm-5.3. No system-wide setx, no ~/.aider.conf.yml modification —
+// openai/glm-5.4. No system-wide setx, no ~/.aider.conf.yml modification —
 // the user's own Aider config stays untouched.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -19,7 +19,7 @@ export default {
     const content = `# Optional process-local environment export; never global env.
 OPENAI_API_BASE=http://127.0.0.1:${ctx.port()}/v1
 OPENAI_API_KEY='${ctx.key().replaceAll("'", "'\\''")}'
-ZCODE_AIDER_DEFAULT_MODEL=openai/glm-5.3
+ZCODE_AIDER_DEFAULT_MODEL=openai/glm-5.4
 `;
     commitFile(ctx, tx, envPath, content);
     log(`  wrote ${envPath} (contains the local proxy key — excluded via local git excludes)`);
