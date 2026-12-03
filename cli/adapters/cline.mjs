@@ -29,13 +29,13 @@ API Provider:
 | API Provider       | OpenAI Compatible |
 | Base URL           | http://127.0.0.1:${ctx.port()}/v1 |
 | API Key            | (local proxy key — run \`node cli/zcode-kit.mjs models --show-key\`) |
-| Model ID           | glm-5.3  (or glm-5.3-flash) |
+| Model ID           | glm-5.4  (or glm-5.3-flash) |
 | Image Support      | on for glm-5.3-flash |
 
 Cline CLI: set up the same provider once from a terminal (it is stored in
 ~/.cline/data/settings/providers.json):
 
-    cline auth -p openai -k <local proxy key> -b http://127.0.0.1:${ctx.port()}/v1 -m glm-5.3
+    cline auth -p openai -k <local proxy key> -b http://127.0.0.1:${ctx.port()}/v1 -m glm-5.4
 
 Use \`-m glm-5.3-flash\` for the Flash model.
 

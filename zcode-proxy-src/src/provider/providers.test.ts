@@ -36,13 +36,13 @@ describe("providers", () => {
 });
 
 describe("models", () => {
-  it("MODELS contains exactly the 11 pinned coding-plan models", () => {
-    expect(MODELS).toHaveLength(11);
+  it("MODELS contains exactly the 12 pinned coding-plan models", () => {
+    expect(MODELS).toHaveLength(12);
     const ids = MODELS.map((m) => m.id);
     expect(ids).toEqual([
       "glm-4.5-air", "glm-4.6", "glm-4.6v", "glm-4.7",
       "glm-5", "glm-5-turbo", "glm-5v-turbo", "glm-5.1", "glm-5.2", "glm-5.3",
-      "glm-5.3-flash",
+      "glm-5.3-flash", "glm-5.4",
     ]);
   });
 
@@ -67,9 +67,10 @@ describe("models", () => {
     expect(byId["glm-5v-turbo"]).toMatchObject({ contextWindow: 200_000, maxOutputTokens: 131_072 });
     expect(byId["glm-5.1"]).toMatchObject({ contextWindow: 200_000, maxOutputTokens: 64_000 });
     expect(byId["glm-5.3"]).toMatchObject({ contextWindow: 1_000_000, maxOutputTokens: 128_000 });
+    expect(byId["glm-5.4"]).toMatchObject({ contextWindow: 1_000_000, maxOutputTokens: 128_000 });
   });
 
-  it("glm-5.2, glm-5.3 and glm-5.3-flash have 1M context", () => {
+  it("glm-5.2, glm-5.3, glm-5.3-flash and glm-5.4 have 1M context", () => {
     const glm52 = MODELS.find((m) => m.id === "glm-5.2");
     expect(glm52).toBeDefined();
     expect(glm52!.contextWindow).toBe(1_000_000);
@@ -79,6 +80,16 @@ describe("models", () => {
     const glm53f = MODELS.find((m) => m.id === "glm-5.3-flash");
     expect(glm53f).toBeDefined();
     expect(glm53f!.contextWindow).toBe(1_000_000);
+    const glm54 = MODELS.find((m) => m.id === "glm-5.4");
+    expect(glm54).toBeDefined();
+    expect(glm54!.contextWindow).toBe(1_000_000);
+  });
+
+  it("glm-5.4 advertises the family effort levels", () => {
+    const glm54 = MODELS.find((m) => m.id === "glm-5.4");
+    expect(glm54).toBeDefined();
+    expect(glm54!.efforts).toEqual(["low", "high", "max"]);
+    expect(glm54!.inputModalities).toBeUndefined();
   });
 
   it("includes key GLM models", () => {
@@ -86,6 +97,7 @@ describe("models", () => {
     expect(ids).toContain("glm-4.6");
     expect(ids).toContain("glm-5.2");
     expect(ids).toContain("glm-5.3");
+    expect(ids).toContain("glm-5.4");
     expect(ids).toContain("glm-5v-turbo");
   });
 });

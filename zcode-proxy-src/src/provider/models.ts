@@ -12,10 +12,13 @@
  * 131_072. `inputModalities` marks vision models; glm-5.3-flash
  *   image input was verified live through this proxy (kit image test). Absent
  *   field = text-only.
- * - efforts: only levels proven live against the start-plan gateway for that
- *   model (wire capture of output_config.effort {low,high,max} × budget
- *   {2048,16384,32768}). Other reasoning models have NO efforts field here —
- *   their accepted levels are unverified and must not be advertised.
+ * - efforts: for the GLM-5.3 family, the levels proven live against the
+ *   start-plan gateway (wire capture of output_config.effort {low,high,max} ×
+ *   budget {2048,16384,32768}). glm-5.4 is not wire-captured yet: its levels
+ *   come from the ZCode 4.0.0 catalog rules (low/high/max) and its default
+ *   (max) from the host model list; the budgets mirror the 5.3 capture.
+ *   Other reasoning models have NO efforts field here — their accepted levels
+ *   are unverified and must not be advertised.
  *
  */
 import type { ModelDef } from "./types.js";
@@ -32,6 +35,9 @@ export const MODELS: ModelDef[] = [
   { id: "glm-5.1", name: "GLM 5.1", contextWindow: 200_000, maxOutputTokens: 64_000, reasoning: true },
   // glm-5.2 is absent from the 3.11.2 catalog (kept for forwarding compatibility).
   { id: "glm-5.2", name: "GLM 5.2", contextWindow: 1_000_000, maxOutputTokens: 128_000, reasoning: true },
+  // glm-5.3 was dropped from the start-plan catalog in favor of glm-5.4
+  // (ZCode 4.0.0 draftModelMigration targets GLM-5.4); kept for forwarding
+  // compatibility with existing configs on the coding-plan tiers.
   {
     id: "glm-5.3",
     name: "GLM 5.3",
@@ -50,6 +56,19 @@ export const MODELS: ModelDef[] = [
     maxOutputTokens: 128_000,
     reasoning: true,
     inputModalities: ["text", "image"],
+    efforts: ["low", "high", "max"],
+  },
+  // glm-5.4 is the current flagship: offered on coding plans and the start
+  // plan (which no longer lists plain glm-5.3), with the same effort levels
+  // and default (max) as the GLM-5.3 family. Advertised text-only on purpose:
+  // the catalog's generic GLM layer would claim image input, but no image
+  // test has run against glm-5.4 yet (glm-5.3-flash's was live).
+  {
+    id: "glm-5.4",
+    name: "GLM 5.4",
+    contextWindow: 1_000_000,
+    maxOutputTokens: 128_000,
+    reasoning: true,
     efforts: ["low", "high", "max"],
   },
 ];

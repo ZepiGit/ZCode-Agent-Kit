@@ -427,7 +427,8 @@ function upstreamVendor() {
   // Shapes copied from tests/upstream-config.test.mjs (release shape, matching start-plan base).
   const rule = (mode, accountType, baseUrl, models) => ({ providerId: `account:${accountType}-${mode}`, config: { access: { type: "zhipu-account", mode, accountType }, api: { type: "anthropic-messages", baseUrl }, builtinModelIds: models } });
   const RELEASE = { schemaVersion: 1, revision: 23, config: { providerConfigRules: { templateRules: [], providerRules: [
-    rule("individual-coding-plan", "zai", "https://api.z.ai/api/anthropic", ["GLM-5.3", "GLM-5.3-Flash"]),
+    rule("individual-coding-plan", "zai", "https://api.z.ai/api/anthropic", ["GLM-5.4", "GLM-5.3", "GLM-5.3-Flash"]),
+    // This older start-plan offer exercises the configured-but-not-offered path.
     rule("start-plan", "zai", "https://zcode.z.ai/api/v1/zcode-plan/anthropic", ["GLM-5.3-Flash", "GLM-5.2"]),
   ] }, modelConfigRules: {} } };
   const server = http.createServer((req, res) => {
@@ -602,7 +603,7 @@ sc("accounts", "accounts-health-json", "accounts health --json", { args: ["accou
 sc("accounts", "accounts-health-down", "accounts health (proxy down)", { args: ["accounts", "health"], prep: (f) => { configured(f); seed(f, "accounts"); } });
 sc("accounts", "accounts-doctor", "accounts doctor", { args: ["accounts", "doctor"], prep: (f) => { configured(f); seed(f, "accounts"); } });
 sc("accounts", "accounts-quota", "accounts quota (running)", { args: ["accounts", "quota"], prep: (f) => { configured(f); seed(f, "accounts"); running(f); } });
-sc("accounts", "accounts-explain", "accounts explain --model glm-5.3 --operation inference", { args: ["accounts", "explain", "--model", "glm-5.3", "--operation", "inference"], prep: (f) => { configured(f); seed(f, "accounts"); } });
+sc("accounts", "accounts-explain", "accounts explain --model glm-5.4 --operation inference", { args: ["accounts", "explain", "--model", "glm-5.4", "--operation", "inference"], prep: (f) => { configured(f); seed(f, "accounts"); } });
 sc("accounts", "accounts-remove-unconfirmed", "accounts remove personal (no --yes)", { args: ["accounts", "remove", "personal"], prep: (f) => { configured(f); seed(f, "accounts"); } });
 sc("accounts", "accounts-bad-subcommand", "accounts frob", { args: ["accounts", "frob"], prep: (f) => configured(f) });
 sc("accounts", "accounts-enable", "accounts enable (proxy down)", { args: ["accounts", "enable"], prep: (f) => configured(f) });

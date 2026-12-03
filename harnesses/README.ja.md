@@ -34,7 +34,7 @@ zcode-kit rollback                             # 直近の変更を元に戻す
 | アシスタント (id) | セットアップが書き込むもの | 起動方法 | モデル応答での検証 |
 |---|---|---|---|
 | OMP (`omp`) | `~/.omp/agent/models.yml` の provider `zcode`、自動起動拡張 | `omp --model zcode/glm-5.3-flash` | Windows、バージョン 18.2.9 |
-| pi (`pi`) | `~/.pi/agent/models.json` の provider `zcode` | `zcode-kit proxy start` の後に `pi --model zcode/glm-5.3` | Windows、バージョン 0.85.0 |
+| pi (`pi`) | `~/.pi/agent/models.json` の provider `zcode` | `zcode-kit proxy start` の後に `pi --model zcode/glm-5.4` | Windows、バージョン 0.85.0 |
 | Claude Code (`claude-code`) | `generated/claude-zcode-settings.json` | `zcode-kit run claude-code -- <args>` | Windows、バージョン 2.1.278 |
 | Codex CLI (`codex`) | `generated/codex-home/config.toml` | `zcode-kit run codex -- <args>` | Windows、バージョン 0.155.1 |
 | OpenCode (`opencode`) | OpenCode の設定ファイルの provider `zcode` | `zcode-kit run opencode -- <args>` | Windows、バージョン 1.18.29 |
@@ -64,11 +64,11 @@ pi はプロキシを自動では起動しません。エントリーは Anthrop
 
 ### Claude Code
 
-`~/.claude/settings.json` は変更されません。`zcode-kit run claude-code -- <args>` は `claude --settings <生成されたファイル> <args>` を実行するため、その呼び出しだけが ZCode に送られ、通常の `claude` はこれまでどおり動きます。この設定では `glm-5.3` をメインのモデル、`glm-5.3-flash` を小型で高速なモデルとして使います。すべてで Flash を使うには `--model glm-5.3-flash` を付けます。Anthropic は、Claude 以外のモデルでの Claude Code の利用を公式にはサポートしていません。
+`~/.claude/settings.json` は変更されません。`zcode-kit run claude-code -- <args>` は `claude --settings <生成されたファイル> <args>` を実行するため、その呼び出しだけが ZCode に送られ、通常の `claude` はこれまでどおり動きます。この設定では `glm-5.4` をメインのモデル、`glm-5.3-flash` を小型で高速なモデルとして使います。すべてで Flash を使うには `--model glm-5.3-flash` を付けます。Anthropic は、Claude 以外のモデルでの Claude Code の利用を公式にはサポートしていません。
 
 ### Codex CLI
 
-`zcode-kit run codex -- <args>` は、その呼び出しに限って `CODEX_HOME` を `generated/codex-home` に設定します。`~/.codex` と通常の `codex` はそのままです。別の home なので、自分の Codex の設定、skills、ルール、MCP サーバーはそこでは適用されません。その中の `config.toml` は Responses API を使い、`glm-5.3` を既定のモデルとし、kit の MCP ブリッジのエントリーを常に含みます。Windows では `[windows]` に `sandbox = "unelevated"` も設定します。
+`zcode-kit run codex -- <args>` は、その呼び出しに限って `CODEX_HOME` を `generated/codex-home` に設定します。`~/.codex` と通常の `codex` はそのままです。別の home なので、自分の Codex の設定、skills、ルール、MCP サーバーはそこでは適用されません。その中の `config.toml` は Responses API を使い、`glm-5.4` を既定のモデルとし、kit の MCP ブリッジのエントリーを常に含みます。Windows では `[windows]` に `sandbox = "unelevated"` も設定します。
 
 ### OpenCode
 
@@ -76,11 +76,11 @@ pi はプロキシを自動では起動しません。エントリーは Anthrop
 
 ### Aider
 
-`zcode-kit run aider` は、そのプロセスに限って `OPENAI_API_BASE` と `OPENAI_API_KEY` を設定します。システム全体には何も設定せず、`~/.aider.conf.yml` にも触れません。引数がなければ `aider --model openai/glm-5.3` を実行します。引数を渡す場合は、モデルを自分で指定してください（例：`zcode-kit run aider -- --model openai/glm-5.3-flash`）。`generated/aider-zcode.env` には、手動で使うための同じ値が入っています。
+`zcode-kit run aider` は、そのプロセスに限って `OPENAI_API_BASE` と `OPENAI_API_KEY` を設定します。システム全体には何も設定せず、`~/.aider.conf.yml` にも触れません。引数がなければ `aider --model openai/glm-5.4` を実行します。引数を渡す場合は、モデルを自分で指定してください（例：`zcode-kit run aider -- --model openai/glm-5.3-flash`）。`generated/aider-zcode.env` には、手動で使うための同じ値が入っています。
 
 ### Continue
 
-セットアップは「ZCode GLM-5.3」と「ZCode GLM-5.3-Flash」を、`models:` リストの末尾にマーカー付きのブロックとして追加します。既存のモデルは保持されます。`config.yaml` がない場合、セットアップは Continue をスキップします。ファイルができたら `zcode-kit integrate continue` を実行してください。項目を 1 行に書いた `models:` リストは編集しません。先にブロック形式のリストに書き直してください。
+セットアップは「ZCode GLM-5.4」と「ZCode GLM-5.3-Flash」を、`models:` リストの末尾にマーカー付きのブロックとして追加します。既存のモデルは保持されます。`config.yaml` がない場合、セットアップは Continue をスキップします。ファイルができたら `zcode-kit integrate continue` を実行してください。項目を 1 行に書いた `models:` リストは編集しません。先にブロック形式のリストに書き直してください。
 
 ### Goose
 
@@ -123,14 +123,14 @@ OpenAI または Anthropic の API に対応したクライアントであれば
 # OpenAI 形式
 base_url: http://127.0.0.1:8457/v1
 api_key: <ローカルのプロキシキー>
-model: glm-5.3            # または glm-5.3-flash
+model: glm-5.4            # または glm-5.3-flash
 ```
 
 ```yaml
 # Anthropic 形式
 base_url: http://127.0.0.1:8457
 auth_token: <ローカルのプロキシキー>
-model: glm-5.3
+model: glm-5.4
 ```
 
 プロキシは `POST /v1/messages`（Anthropic）、`POST /v1/chat/completions` と `POST /v1/responses`（OpenAI）、`GET /v1/models`、`GET /health`、`GET /quota` を提供します。いずれもキーが必要で、`Authorization: Bearer <キー>` または `x-api-key` で送ります。

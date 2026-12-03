@@ -27,13 +27,13 @@ Kilo Code → Settings ⚙ → Providers → Custom provider:
 | Provider API   | Anthropic Messages |
 | Base URL       | http://127.0.0.1:${ctx.port()}/v1 |
 | API key        | (local proxy key — run \`node cli/zcode-kit.mjs models --show-key\`) |
-| Models         | glm-5.3, glm-5.3-flash |
+| Models         | glm-5.4, glm-5.3-flash |
 
 Models — one row each, with the per-model toggles:
 
 | Model ID       | Name           | Reasoning | Image |
 |----------------|----------------|-----------|-------|
-| glm-5.3        | GLM-5.3        | on        | off   |
+| glm-5.4        | GLM-5.4        | on        | off   |
 | glm-5.3-flash  | GLM-5.3-Flash  | on        | on    |
 
 Notes:

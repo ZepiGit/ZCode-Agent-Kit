@@ -54,7 +54,7 @@ async function memoryPressure(ctx, kit, proxies, settle) {
   try {
     const started = await kit.manager(["start"]);
     out.startCode = started.code;
-    const body = JSON.stringify({ model: "glm-5.3", max_tokens: 64, messages: [{ role: "user", content: "lorem ipsum dolor sit amet ".repeat(200_000) + "[[mock:ok]] pressure" }] });
+    const body = JSON.stringify({ model: "glm-5.4", max_tokens: 64, messages: [{ role: "user", content: "lorem ipsum dolor sit amet ".repeat(200_000) + "[[mock:ok]] pressure" }] });
     const headers = { authorization: `Bearer ${kit.key}`, "content-type": "application/json" };
     for (let i = 0; i < 1; i++) {
       loaders.push((async () => {

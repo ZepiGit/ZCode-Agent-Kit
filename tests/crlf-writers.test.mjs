@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { lineEndingOf, withLineEndingsOf } from '../lib/line-endings.mjs';
 import continueAdapter from '../cli/adapters/continue.mjs';
-import { bootstrap, createCtx } from '../cli/context.mjs';
+import { bootstrap, createCtx, refreshConfigModelDefaults } from '../cli/context.mjs';
 import { repairManaged } from '../cli/heal.mjs';
 import { mirrorTree } from '../lib/self-update.mjs';
 import { freePort } from './free-port.mjs';
@@ -150,7 +150,7 @@ for (const [shape, user] of Object.entries(CONTINUE_SHAPES)) {
     const { win, winResult } = crlfContract(t, '.continue/config.yaml', user, ['integrate', 'continue']);
     assert.equal(winResult.match(/^models:/gm).length, 1, 'one models key');
     const names = parseYaml(winResult).models.map((m) => m.name);
-    assert.deepEqual(names.filter((n) => n.startsWith('ZCode')), ['ZCode GLM-5.3', 'ZCode GLM-5.3-Flash']);
+    assert.deepEqual(names.filter((n) => n.startsWith('ZCode')), ['ZCode GLM-5.4', 'ZCode GLM-5.3-Flash']);
     const verify = continueAdapter.verify({ home: win.home, port: () => PORT, key: () => KEY });
     assert.deepEqual(verify.map((c) => [c.name, c.ok]), [['continue models registered', true]], 'doctor reads the CRLF managed block as current');
   });
@@ -213,6 +213,7 @@ test('integrate keeps a CRLF Goose provider file CRLF when it refreshes the kit 
   const { winResult } = crlfContract(t, path.join(rel, 'zcode.json'), JSON.stringify(earlier, null, 2) + '\n', ['integrate', 'goose']);
   const doc = JSON.parse(winResult);
   assert.equal(doc.base_url, `http://127.0.0.1:${PORT}/v1/chat/completions`);
+  assert.equal(doc.models[0].name, 'glm-5.4');
   assert.equal(doc.user_note, 'kept');
 });
 
@@ -246,6 +247,59 @@ test('doctor --fix aligns the key in a CRLF proxy config and keeps it CRLF, idem
   assert.equal(winResult.match(/proxyApiKey:/g).length, 1, 'one key');
   await repairManaged(win, []);
   assert.equal(fs.readFileSync(win.config, 'utf8'), winResult, 'a replay leaves the config byte-identical');
+});
+
+/** The kit template as it was before the GLM-5.4 switch (model lines only differ). */
+function preGlm54(text) {
+  const legacy = text.replace('defaultModel: glm-5.4\nmodels:\n  - glm-5.4\n', 'defaultModel: glm-5.3\nmodels:\n  - glm-5.3\n');
+  assert.notEqual(legacy, text, 'the current template carries the glm-5.4 model lines');
+  return legacy;
+}
+
+test('doctor --fix aligns the key in a config from the pre-GLM-5.4 template and moves its model defaults to glm-5.4 (LF and CRLF)', async t => {
+  for (const eol of ['lf', 'crlf']) {
+    const ctx = healFixture(t, 'lf');
+    const current = fs.readFileSync(ctx.config, 'utf8');
+    const legacy = preGlm54(current);
+    fs.writeFileSync(ctx.config, eol === 'crlf' ? crlf(legacy) : legacy);
+    await repairManaged(ctx, []);
+    const expected = current.replace('"older-key"', `"${KEY}"`);
+    assert.equal(fs.readFileSync(ctx.config, 'utf8'), eol === 'crlf' ? crlf(expected) : expected, `${eol}: current key and current model defaults, every other byte kept`);
+  }
+});
+
+test('bootstrap moves an untouched pre-GLM-5.4 kit config to glm-5.4 once, keeps its line endings, and leaves a customised model list alone', t => {
+  for (const eol of ['lf', 'crlf']) {
+    const ctx = healFixture(t, 'lf');
+    const current = fs.readFileSync(ctx.config, 'utf8');
+    const legacy = eol === 'crlf' ? crlf(preGlm54(current)) : preGlm54(current);
+    fs.writeFileSync(ctx.config, legacy);
+    quietBootstrap(ctx);
+    const migrated = fs.readFileSync(ctx.config, 'utf8');
+    assert.equal(migrated, eol === 'crlf' ? crlf(current) : current, `${eol}: only the model lines change`);
+    quietBootstrap(ctx);
+    assert.equal(fs.readFileSync(ctx.config, 'utf8'), migrated, `${eol}: a replay leaves the config byte-identical`);
+  }
+  for (const [shape, extra] of [['right after Flash', '  - glm-4.7\n'], ['behind a comment line', '  # mine\n  - glm-4.7\n'], ['behind a blank line', '\n  - glm-4.7\n']]) {
+    const custom = healFixture(t, 'lf');
+    const extended = preGlm54(fs.readFileSync(custom.config, 'utf8')).replace('  - glm-5.3-flash\n', `  - glm-5.3-flash\n${extra}`);
+    fs.writeFileSync(custom.config, extended);
+    quietBootstrap(custom);
+    assert.equal(fs.readFileSync(custom.config, 'utf8'), extended, `a model list the user extended (${shape}) is the user's choice and stays as it is`);
+  }
+});
+
+test('the dry run reports the config migration as a would-write and changes nothing', t => {
+  const ctx = healFixture(t, 'lf');
+  const legacy = preGlm54(fs.readFileSync(ctx.config, 'utf8'));
+  fs.writeFileSync(ctx.config, legacy);
+  ctx.dryRun = true;
+  const touched = [];
+  const logged = [];
+  assert.equal(refreshConfigModelDefaults(ctx, { touch: (f) => touched.push(f) }, (m) => logged.push(m)), true);
+  assert.deepEqual(touched, [ctx.config], 'the config is listed as a file the real run writes');
+  assert.deepEqual(logged, [], 'no "moved to glm-5.4" claim for a run that writes nothing');
+  assert.equal(fs.readFileSync(ctx.config, 'utf8'), legacy, 'the config is unchanged');
 });
 
 // ------------------------------------- bootstrap: the checkout's local excludes

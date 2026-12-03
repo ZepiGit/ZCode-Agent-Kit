@@ -52,7 +52,7 @@ OK  Connection check - Setup live smoke skipped (CI/test or explicit ZCODE_KIT_S
     OpenAI-compatible base URL:    http://127.0.0.1:18458/v1   (POST /chat/completions, POST /responses, GET /models)
     Anthropic-compatible base URL: http://127.0.0.1:18458      (POST /v1/messages)
     API key (Bearer / x-api-key):  B4WV9Shz4gK42FSZ_ws55NeynK8kOk8_TuGCcbrh_IA
-    Model IDs:                     glm-5.3, glm-5.3-flash
+    Model IDs:                     glm-5.4, glm-5.3-flash
     Works with any OpenAI- or Anthropic-compatible client; no harness auto-configuration required. Start the proxy first: zcode-kit proxy start
 
 Next steps ---------------------------------------------------------------------

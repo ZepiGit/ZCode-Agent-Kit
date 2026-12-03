@@ -177,7 +177,7 @@ or `waiting_for_input`.
   "taskId": "task-…", "sessionId": "sess_…", "workspacePath": "…",
   "status": "completed",
   "createdAt": "…", "startedAt": "…", "finishedAt": "…",
-  "requestedModel": "zai/GLM-5.3", "effectiveModel": {"providerId": "zai", "modelId": "GLM-5.3"},
+  "requestedModel": "zai/GLM-5.4", "effectiveModel": {"providerId": "zai", "modelId": "GLM-5.4"},
   "mode": "build", "thoughtLevel": null,
   "responseText": "…", "partial": false,
   "completeness": {"status": "full", "explanation": "turn stream captured via session events"},

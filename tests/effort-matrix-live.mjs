@@ -13,7 +13,7 @@ const BASE = "http://127.0.0.1:8457";
 const BUDGETS = { low: 2048, high: 16384, max: 32768 };
 
 const results = [];
-for (const model of ["glm-5.3", "glm-5.3-flash"]) {
+for (const model of ["glm-5.4", "glm-5.3-flash"]) {
   for (const effort of ["low", "high", "max"]) {
     const t0 = Date.now();
     let status = 0, usage = null, text = "", err = null, modelEcho = null, tier = null;

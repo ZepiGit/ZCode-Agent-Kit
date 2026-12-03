@@ -4,5 +4,5 @@
   [2mAnthropic base URL[0m  http://127.0.0.1:18458
   [2mAnthropic routes  [0m  POST /v1/messages
   [2mAPI key           [0m  (redacted — print it with: zcode-kit models --show-key)
-  [2mModels            [0m  glm-5.3, glm-5.3-flash (configured; live list unavailable)
+  [2mModels            [0m  glm-5.4, glm-5.3-flash (configured; live list unavailable)
   [2mState             [0m  ● running, identity verified

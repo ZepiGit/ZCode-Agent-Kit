@@ -45,7 +45,7 @@ Integrations ──────────────────────�
 Upstream ───────────────────────────────────────────────────────────────────────
   ✓ PASS  upstream gateway (zai, start-plan)  https://zcode.z.ai/api/v1/zcode-plan/anthropic matches the remote provider
                                               release rev 23
-  – SKIP  upstream models (start-plan)        configured but not offered to the ZCode client for this plan: glm-5.3
+  – SKIP  upstream models (start-plan)        configured but not offered to the ZCode client for this plan: glm-5.4
                                               (offered: glm-5.3-flash, glm-5.2) — may still work; informational
 
 doctor: 2 failed, 15 passed, 9 skipped → exit 1

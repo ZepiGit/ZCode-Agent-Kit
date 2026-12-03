@@ -104,7 +104,7 @@ Connection details (local ZCode proxy, running and verified)
   OpenAI-compatible base URL:    http://127.0.0.1:8457/v1   (POST /chat/completions, POST /responses, GET /models)
   Anthropic-compatible base URL: http://127.0.0.1:8457      (POST /v1/messages)
   API key (Bearer / x-api-key):  <your local proxy key>
-  Model IDs:                     glm-5.3, glm-5.3-flash
+  Model IDs:                     glm-5.4, glm-5.3-flash
 ```
 
 填入与客户端 API 格式相符的基础 URL，把密钥填为 API 密钥或认证令牌，再填入其中一个模型 ID。`zcode-kit proxy status` 会再次输出这些详情。完整密钥只在交互式终端上显示；`zcode-kit models --show-key` 可为脚本输出完整密钥。端口取自你的 `proxy/config.yaml`。
@@ -116,7 +116,7 @@ omp --model zcode/glm-5.3-flash
 zcode-kit run claude-code -- --model glm-5.3-flash
 ```
 
-处理文本用 `glm-5.3`，处理文本和图片用 `glm-5.3-flash`。图片能否使用还取决于你的助手。
+处理文本用 `glm-5.4`，处理文本和图片用 `glm-5.3-flash`。图片能否使用还取决于你的助手。
 
 Flash 始终启用 thinking。关闭 thinking 的请求会以 `low` 级别发送；`high` 和 `max` 原样传递。在 OMP 中，用 `--thinking low`、`--thinking high` 或 `--thinking max` 选择级别。参见 [effort 级别对照表](EFFORT_MAPPING.md)。
 
@@ -129,7 +129,7 @@ Kit 还可以注册一个 MCP 桥接，把你已安装的 ZCode 运行时中的�
 | --- | --- |
 | OpenCode | 运行 `zcode-kit run opencode -- .`，然后选择一个 ZCode 模型。 |
 | Aider | 运行 `zcode-kit run aider -- --model openai/glm-5.3-flash`。 |
-| pi | 启动代理，然后运行 `pi --model zcode/glm-5.3`。 |
+| pi | 启动代理，然后运行 `pi --model zcode/glm-5.4`。 |
 | Goose | 启动代理，然后运行 `goose session --provider zcode`。 |
 | Continue | 先打开一次 Continue，让它生成自己的配置。运行 `zcode-kit integrate continue`，启动代理，然后在界面中选择模型。 |
 | Cline / Kilo Code | 设置程序会把配置值写入 `generated/cline-zcode-values.md` 或 `generated/kilo-zcode-values.md`。把这些值复制到扩展的设置中，然后启动代理。 |
@@ -201,7 +201,7 @@ Exit codes: 0 ok · 1 checks failed · 2 runtime error · 3 port/foreign conflic
 
 ## 更新或移除 Kit
 
-**更新**：运行 `zcode-kit update`。正式版安装会下载最新的发布版本，校验其 SHA-256 校验和，然后就地更新；npm 安装会重新安装该软件包；git 检出会快进到 `origin/main`。你的代理密钥、配置、日志、备份和账号都会保留。`zcode-kit update --version vX.Y.Z` 会安装指定版本。代理会在文件改动之前停止，之后再重新启动。
+**更新**：运行 `zcode-kit update`。正式版安装会下载最新的发布版本，校验其 SHA-256 校验和，然后就地更新；npm 安装会重新安装该软件包；git 检出会快进到 `origin/main`。你的代理密钥、配置、日志、备份和账号都会保留；只有当你从未改动过 Kit 的默认模型（glm-5.3、glm-5.3-flash）时，它们才会改为 glm-5.4。`zcode-kit update --version vX.Y.Z` 会安装指定版本。代理会在文件改动之前停止，之后再重新启动。
 
 从 0.2.x 更新：请在更新**之前**安装 Node.js 24 或更高版本。更新本身仍然可以在旧版 Node.js 上运行，但随后的设置会拒绝在旧版上运行。
 

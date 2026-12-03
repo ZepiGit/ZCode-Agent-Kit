@@ -104,7 +104,7 @@ Connection details (local ZCode proxy, running and verified)
   OpenAI-compatible base URL:    http://127.0.0.1:8457/v1   (POST /chat/completions, POST /responses, GET /models)
   Anthropic-compatible base URL: http://127.0.0.1:8457      (POST /v1/messages)
   API key (Bearer / x-api-key):  <your local proxy key>
-  Model IDs:                     glm-5.3, glm-5.3-flash
+  Model IDs:                     glm-5.4, glm-5.3-flash
 ```
 
 Introduce la URL base que corresponda al formato de API de tu cliente, la clave como clave API o token de autenticación, y uno de los ID de modelo. `zcode-kit proxy status` vuelve a imprimir los datos. La clave completa solo se muestra en una terminal interactiva; `zcode-kit models --show-key` la imprime para scripts. El puerto procede de tu `proxy/config.yaml`.
@@ -116,7 +116,7 @@ omp --model zcode/glm-5.3-flash
 zcode-kit run claude-code -- --model glm-5.3-flash
 ```
 
-Usa `glm-5.3` para texto, o `glm-5.3-flash` para texto e imágenes. Que las imágenes funcionen depende también de tu asistente.
+Usa `glm-5.4` para texto, o `glm-5.3-flash` para texto e imágenes. Que las imágenes funcionen depende también de tu asistente.
 
 Flash siempre usa thinking. Una solicitud que desactiva thinking se envía con el nivel `low`; `high` y `max` se transmiten sin cambios. En OMP, elige el nivel con `--thinking low`, `--thinking high` o `--thinking max`. Consulta la [correspondencia de niveles de esfuerzo](EFFORT_MAPPING.md).
 
@@ -129,7 +129,7 @@ El kit también puede registrar un puente MCP que ofrece al asistente herramient
 | --- | --- |
 | OpenCode | Ejecuta `zcode-kit run opencode -- .` y selecciona un modelo de ZCode. |
 | Aider | Ejecuta `zcode-kit run aider -- --model openai/glm-5.3-flash`. |
-| pi | Inicia el proxy y luego ejecuta `pi --model zcode/glm-5.3`. |
+| pi | Inicia el proxy y luego ejecuta `pi --model zcode/glm-5.4`. |
 | Goose | Inicia el proxy y luego ejecuta `goose session --provider zcode`. |
 | Continue | Abre Continue una vez para que exista su configuración. Ejecuta `zcode-kit integrate continue`, inicia el proxy y luego selecciona el modelo en la interfaz. |
 | Cline / Kilo Code | La configuración escribe los valores en `generated/cline-zcode-values.md` o `generated/kilo-zcode-values.md`. Cópialos en los ajustes de la extensión e inicia el proxy. |
@@ -201,7 +201,7 @@ Mantén el proxy en localhost y nunca compartas `.proxykey`, las credenciales ni
 
 ## Actualizar o eliminar el kit
 
-**Actualizar:** ejecuta `zcode-kit update`. Una instalación de versión publicada descarga la versión más reciente, verifica su suma de comprobación SHA-256 y se actualiza en la misma carpeta; una instalación de npm reinstala el paquete; un checkout de git se actualiza por avance rápido (fast-forward) hasta `origin/main`. Se conservan tu clave del proxy, la configuración, los registros, las copias de seguridad y las cuentas. `zcode-kit update --version vX.Y.Z` instala una versión concreta. El proxy se detiene antes de que cambien los archivos y se vuelve a iniciar después.
+**Actualizar:** ejecuta `zcode-kit update`. Una instalación de versión publicada descarga la versión más reciente, verifica su suma de comprobación SHA-256 y se actualiza en la misma carpeta; una instalación de npm reinstala el paquete; un checkout de git se actualiza por avance rápido (fast-forward) hasta `origin/main`. Se conservan tu clave del proxy, la configuración, los registros, las copias de seguridad y las cuentas; solo los modelos predeterminados del kit (glm-5.3, glm-5.3-flash) pasan a glm-5.4, si nunca los cambiaste. `zcode-kit update --version vX.Y.Z` instala una versión concreta. El proxy se detiene antes de que cambien los archivos y se vuelve a iniciar después.
 
 Si actualizas desde 0.2.x: instala Node.js 24 o posterior **antes** de actualizar. La actualización en sí todavía se ejecuta con un Node.js anterior, pero la configuración que viene a continuación se niega a ejecutarse con él.
 

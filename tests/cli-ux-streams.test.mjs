@@ -32,7 +32,7 @@ async function kitCopy(t, { key = true } = {}) {
   mkdirSync(join(root, "zcode-proxy-src", "src", "tui"), { recursive: true });
   for (const file of ["tokens.mjs", "width-core.mjs"]) cpSync(join(ROOT, "zcode-proxy-src", "src", "tui", file), join(root, "zcode-proxy-src", "src", "tui", file));
   for (const member of ["package.json", "proxy/zcode-proxy-manager.mjs"]) cpSync(join(ROOT, member), join(root, member));
-  writeFileSync(join(root, "proxy", "config.yaml"), `server:\n  host: 127.0.0.1\n  port: ${port}\nmodels:\n  - glm-5.3\n  - glm-5.3-flash\n`);
+  writeFileSync(join(root, "proxy", "config.yaml"), `server:\n  host: 127.0.0.1\n  port: ${port}\nmodels:\n  - glm-5.4\n  - glm-5.3-flash\n`);
   if (key) writeFileSync(join(root, ".proxykey"), KEY + "\n");
   return { root, port };
 }
@@ -42,7 +42,7 @@ async function standIn(t, port, mode) {
   const server = http.createServer((req, res) => {
     if (mode === "foreign" || req.headers.authorization !== `Bearer ${KEY}`) return res.writeHead(401).end("{}");
     if (req.url === "/health") return res.end(JSON.stringify({ status: "ok", provider: "zai", details: { pid: 4242, uptimeSec: 3725, rssMB: 182 } }));
-    if (req.url === "/v1/models") return res.end(JSON.stringify({ data: [{ id: "glm-5.3" }] }));
+    if (req.url === "/v1/models") return res.end(JSON.stringify({ data: [{ id: "glm-5.4" }] }));
     if (req.url === "/quota") return res.end(JSON.stringify({ balances: [{ showName: "GLM Coding Lite", remainingUnits: 4120, totalUnits: 6000, unitType: "prompts", expiresAt: 1767139200 }] }));
     return res.writeHead(404).end("{}");
   });
@@ -131,13 +131,13 @@ test("proxy logs: the lines on stdout as data (filters included), a missing log 
   const none = await kit(root, ["proxy", "logs"]);
   assert.deepEqual([none.code, none.stdout], [0, ""]);
   assert.match(none.stderr, /^INFO {2}no proxy log yet at .+proxy\.log\n$/);
-  writeFileSync(join(root, "logs", "proxy.log"), `r001 ANT glm-5.3 200 stream 812ms\nr002 ANT glm-5.3 429 batch 233ms\n[manager 2026-11-06T10:00:00.000Z] key ${KEY}\n`);
+  writeFileSync(join(root, "logs", "proxy.log"), `r001 ANT glm-5.4 200 stream 812ms\nr002 ANT glm-5.4 429 batch 233ms\n[manager 2026-11-06T10:00:00.000Z] key ${KEY}\n`);
   const all = await kit(root, ["proxy", "logs"]);
   assert.deepEqual([all.code, all.stderr], [0, ""]);
   assert.equal(all.stdout.split("\n").length, 4, "three lines");
   assert.ok(!all.stdout.includes(KEY), "redacted");
   const warn = await kit(root, ["proxy", "logs", "--level", "warn"]);
-  assert.deepEqual([warn.code, warn.stdout, warn.stderr], [0, "r002 ANT glm-5.3 429 batch 233ms\n", ""]);
+  assert.deepEqual([warn.code, warn.stdout, warn.stderr], [0, "r002 ANT glm-5.4 429 batch 233ms\n", ""]);
   const bad = await kit(root, ["proxy", "logs", "--level", "loud"]);
   assert.deepEqual([bad.code, bad.stdout], [2, ""]);
   assert.match(bad.stderr, /^FAIL {2}--level takes warn or error\n/);

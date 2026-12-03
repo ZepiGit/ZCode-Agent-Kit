@@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
 import { once } from 'node:events';
 import { proxyEnv as managedProxyEnv } from '../lib/proxy-env.mjs';
 
-export const MODELS = Object.freeze(['glm-5.3-flash', 'glm-5.3']);
+export const MODELS = Object.freeze(['glm-5.3-flash', 'glm-5.4']);
 export const PROMPT = 'Antworte mit 52';
 export function isolatedEnv(home, ambient = process.env) {
   const env = {};

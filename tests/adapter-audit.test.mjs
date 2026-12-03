@@ -80,7 +80,7 @@ test('integrate refreshes an existing Continue block to string-array capabilitie
   const doc = parseYaml(migrated);
   assert.deepEqual(doc.models.map(m => [m.name, m.capabilities]), [
     ['User', { toolUse: true }],
-    ['ZCode GLM-5.3', ['tool_use']],
+    ['ZCode GLM-5.4', ['tool_use']],
     ['ZCode GLM-5.3-Flash', ['tool_use', 'image_input']],
   ], 'kit models carry the schema string array; the user model is not the kit\'s to change');
   assert.ok(migrated.startsWith('name: Personal\nschema: v1\nmodels:\n' + CONTINUE_USER_MODEL), 'user model bytes untouched');
@@ -338,7 +338,7 @@ test('integrate declares image input for OpenCode Flash (V1 modalities), idempot
   const doc = parseJsonc(migrated);
   const models = doc.provider.zcode.models;
   assert.deepEqual(models['glm-5.3-flash'].modalities, { input: ['text', 'image'], output: ['text'] });
-  assert.equal(models['glm-5.3'].modalities, undefined, 'GLM-5.3 stays text-only (no verified image input)');
+  assert.equal(models['glm-5.4'].modalities, undefined, 'GLM-5.4 stays text-only (no verified image input)');
   assert.deepEqual(models['glm-5.3-flash'].variants, { low: { reasoningEffort: 'low' }, high: { reasoningEffort: 'high' }, max: { reasoningEffort: 'max' } });
   assert.equal(doc.providers, undefined, 'the V1 provider shape stays; no V2 providers block is written');
 });
@@ -382,9 +382,9 @@ test('integrate declares supports_vision for Goose Flash, idempotently and rever
     : path.join(f.home, '.config', 'goose', 'custom_providers');
   const migrated = refreshCycle(f, 'goose', path.join(dir, 'zcode.json'), gooseBeforeFix());
   assert.deepEqual(JSON.parse(migrated).models, [
-    { name: 'glm-5.3', context_limit: 1000000 },
+    { name: 'glm-5.4', context_limit: 1000000 },
     { name: 'glm-5.3-flash', context_limit: 1000000, supports_vision: true },
-  ], 'only Flash claims image input; GLM-5.3 keeps catalog detection');
+  ], 'only Flash claims image input; GLM-5.4 keeps catalog detection');
 });
 
 // The Kilo sheet the tip wrote after the HIGH fix, before ticket 51.
@@ -404,7 +404,7 @@ test('integrate adds Kilo Code per-model Reasoning and Image toggles to the valu
   const rows = [...migrated.matchAll(/^\| (glm-[^ |]+) +\| ([^|]+?) +\| (on|off) +\| (on|off) +\|$/gm)]
     .map(m => [m[1], m[2], m[3], m[4]]);
   assert.deepEqual(rows, [
-    ['glm-5.3', 'GLM-5.3', 'on', 'off'],
+    ['glm-5.4', 'GLM-5.4', 'on', 'off'],
     ['glm-5.3-flash', 'GLM-5.3-Flash', 'on', 'on'],
   ], 'one row per model with Kilo\'s Reasoning and Image toggles');
   assert.match(migrated, /^\| Model ID +\| Name +\| Reasoning +\| Image +\|$/m);
@@ -440,8 +440,10 @@ test('integrate replaces the false Kilo /v1/models auto-fetch note in every earl
     assert.ok(before.includes(KILO_FALSE_NOTE), `fixture ${generation} carries the false note`);
     const migrated = refreshCycle(f, 'kilo-code', sheet, before);
     assert.doesNotMatch(migrated, /auto-fetch|\/v1\/models/, `no auto-fetch claim left (${generation})`);
-    assert.equal(migrated, kiloSheetAfterMediumFix().replace(KILO_FALSE_NOTE, KILO_TRUE_NOTE),
-      `the sheet is the current one with only the note replaced (${generation})`);
+    const expected = kiloSheetAfterMediumFix().replace(KILO_FALSE_NOTE, KILO_TRUE_NOTE)
+      .replace('glm-5.3,', 'glm-5.4,')
+      .replace('| glm-5.3        | GLM-5.3        |', '| glm-5.4        | GLM-5.4        |');
+    assert.equal(migrated, expected, `only the note and main model are updated (${generation})`);
   }
 });
 
@@ -491,10 +493,11 @@ test('integrate adds the documented Cline CLI setup command to the values sheet,
   const sheet = path.join(f.state, 'generated', 'cline-zcode-values.md');
   const before = clineSheetBeforeFix();
   const migrated = refreshCycle(f, 'cline', sheet, before);
-  assert.match(migrated, new RegExp(`^ {4}cline auth -p openai -k <local proxy key> -b http://127\\.0\\.0\\.1:${PORT}/v1 -m glm-5\\.3$`, 'm'),
+  assert.match(migrated, new RegExp(`^ {4}cline auth -p openai -k <local proxy key> -b http://127\\.0\\.0\\.1:${PORT}/v1 -m glm-5\\.4$`, 'm'),
     'the CLI path uses the OpenAI Compatible provider id with the proxy /v1 base URL');
   assert.match(migrated, /~\/\.cline\/data\/settings\/providers\.json/);
-  assert.ok(migrated.includes(before.slice(0, before.indexOf('Start the proxy first'))), 'the extension values are kept unchanged');
+  const extension = before.slice(0, before.indexOf('Start the proxy first')).replace('glm-5.3  (or', 'glm-5.4  (or');
+  assert.ok(migrated.includes(extension), 'the extension values are kept except for the main model');
   assert.ok(!migrated.includes(f.key), 'the sheet never embeds the proxy key');
 });
 
@@ -550,12 +553,12 @@ test('integrate gives the OMP provider plain API-key shaping and drops compat ke
   const zcode = parseYaml(migrated).providers.zcode;
   assert.equal(zcode.auth, 'apiKey', 'custom anthropic-messages providers get OAuth-style shaping unless auth: apiKey');
   assert.equal(zcode.apiKey, f.key, 'the literal key stays');
-  for (const id of ['glm-5.3', 'glm-5.3-flash']) {
+  for (const id of ['glm-5.4', 'glm-5.3-flash']) {
     assert.deepEqual(zcode.modelOverrides[id].compat, { supportsContextManagement: false, replayUnsignedThinking: true },
       `${id}: only AnthropicCompat keys the models.yml schema honors`);
     assert.deepEqual(zcode.modelOverrides[id].thinking, { mode: 'anthropic-budget-effort', efforts: ['low', 'high', 'max'], defaultLevel: 'max', requiresEffort: true });
   }
-  assert.deepEqual(zcode.models.map(m => [m.id, m.input]), [['glm-5.3', ['text']], ['glm-5.3-flash', ['text', 'image']]]);
+  assert.deepEqual(zcode.models.map(m => [m.id, m.input]), [['glm-5.4', ['text']], ['glm-5.3-flash', ['text', 'image']]]);
 });
 
 // Items the research marked UNVERIFIED, plus the MEDIUM candidates ticket 51
@@ -572,11 +575,11 @@ test('integrate leaves UNVERIFIED and not-applied adapter output byte-identical 
   "env": {
     "ANTHROPIC_BASE_URL": "http://127.0.0.1:${PORT}",
     "ANTHROPIC_AUTH_TOKEN": "${f.key}",
-    "ANTHROPIC_MODEL": "glm-5.3",
+    "ANTHROPIC_MODEL": "glm-5.4",
     "ANTHROPIC_SMALL_FAST_MODEL": "glm-5.3-flash",
     "ANTHROPIC_DEFAULT_HAIKU_MODEL": "glm-5.3-flash",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-5.3",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5.3",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "glm-5.4",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "glm-5.4",
     "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "1000000"
   }
 }
@@ -612,7 +615,7 @@ ${input.map(i => `            "${i}"`).join(',\n')}
       "api": "anthropic-messages",
       "apiKey": ${JSON.stringify(`!node "${kitPath}/proxy/resolve-zcode-proxy-key.mjs"`)},
       "models": [
-${piModel('glm-5.3', 'GLM-5.3', ['text'])},
+${piModel('glm-5.4', 'GLM-5.4', ['text'])},
 ${piModel('glm-5.3-flash', 'GLM-5.3-Flash', ['text', 'image'])}
       ]
     }
@@ -634,7 +637,7 @@ ${piModel('glm-5.3-flash', 'GLM-5.3-Flash', ['text', 'image'])}
   const launcher = process.platform === 'win32' ? 'bin\\zcode-codex.cmd' : 'bin/zcode-codex.sh';
   assert.equal(fs.readFileSync(path.join(f.state, 'generated', 'codex-home', 'config.toml'), 'utf8'), `# Generated by zcode-kit — isolated CODEX_HOME for the ZCode kit.
 # Your normal ~/.codex is untouched; use ${launcher} to enter this setup.
-model = "glm-5.3"
+model = "glm-5.4"
 model_provider = "zcode"
 ${windows}
 [model_providers.zcode]

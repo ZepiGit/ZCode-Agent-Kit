@@ -31,11 +31,11 @@ export default {
       name: "zcode",
       engine: "openai",
       display_name: "ZCode (local proxy)",
-      description: "GLM-5.3 / GLM-5.3-Flash via the local zcode-proxy (own ZCode Desktop account)",
+      description: "GLM-5.4 / GLM-5.3-Flash via the local zcode-proxy (own ZCode Desktop account)",
       // Goose schema: base_url is the FULL chat-completions endpoint URL.
       base_url: `http://127.0.0.1:${ctx.port()}/v1/chat/completions`,
       models: [
-        { name: "glm-5.3", context_limit: 1000000 },
+        { name: "glm-5.4", context_limit: 1000000 },
         // Honored since goose v1.55.0; unset falls back to the catalog, then
         // false, and images are stripped.
         { name: "glm-5.3-flash", context_limit: 1000000, supports_vision: true },

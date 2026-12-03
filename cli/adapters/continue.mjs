@@ -1,6 +1,6 @@
 // Adapter: Continue — schema-v1 YAML config (~/.continue/config.yaml).
 // Additive: kit model entries are appended to `models:` under names the kit
-// owns ("ZCode GLM-5.3(-Flash)"); existing models and roles are preserved.
+// owns ("ZCode GLM-5.4(-Flash)"); existing models and roles are preserved.
 // A quoted literal local proxy key works in Continue without external secret
 // provisioning. ${VAR} is not Continue's ${{ secrets.NAME }} template syntax.
 import { readFileSync, existsSync } from "node:fs";
@@ -15,9 +15,9 @@ function kitModels(ctx) {
   const base = `http://127.0.0.1:${ctx.port()}/v1`;
   return [
     {
-      name: "ZCode GLM-5.3",
+      name: "ZCode GLM-5.4",
       provider: "openai",
-      model: "glm-5.3",
+      model: "glm-5.4",
       apiBase: base,
       apiKey: ctx.key(),
       roles: ["chat", "edit", "apply"],

@@ -1632,7 +1632,7 @@
   {
     "group": "accounts",
     "id": "accounts-explain",
-    "title": "accounts explain --model glm-5.3 --operation inference",
+    "title": "accounts explain --model glm-5.4 --operation inference",
     "variant": "pipe",
     "exit": 0,
     "ms": 234,
@@ -1641,12 +1641,12 @@
     "linesOver80": 0,
     "nonAsciiChars": 0,
     "glyphs": "",
-    "command": "zcode-kit accounts explain --model glm-5.3 --operation inference"
+    "command": "zcode-kit accounts explain --model glm-5.4 --operation inference"
   },
   {
     "group": "accounts",
     "id": "accounts-explain",
-    "title": "accounts explain --model glm-5.3 --operation inference",
+    "title": "accounts explain --model glm-5.4 --operation inference",
     "variant": "ci",
     "exit": 0,
     "ms": 251,
@@ -1655,7 +1655,7 @@
     "linesOver80": 0,
     "nonAsciiChars": 0,
     "glyphs": "",
-    "command": "zcode-kit accounts explain --model glm-5.3 --operation inference"
+    "command": "zcode-kit accounts explain --model glm-5.4 --operation inference"
   },
   {
     "group": "accounts",

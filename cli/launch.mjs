@@ -91,7 +91,7 @@ export async function launchHarness(ctx, id, args = []) {
     if (!existsSync(join(ctx.generated, 'aider-zcode.env'))) throw new Error('Aider config missing; run zcode-kit integrate aider');
     env.OPENAI_API_BASE = `http://127.0.0.1:${ctx.port()}/v1`;
     env.OPENAI_API_KEY = ctx.key();
-    command = 'aider'; argv = args.length ? args : ['--model', 'openai/glm-5.3'];
+    command = 'aider'; argv = args.length ? args : ['--model', 'openai/glm-5.4'];
   } else if (id === 'opencode') command = 'opencode';
   else throw new Error(`run: no launcher for "${id}" (use setup/integrate instead)`);
   const ready = await startupPreflight(ctx);

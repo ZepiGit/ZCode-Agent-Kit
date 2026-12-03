@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { acquireLock, beginTransaction, releaseLock } from "../../lib/transaction.mjs";
 import { detectHarnesses } from "../../lib/detect.mjs";
 import { ensureState } from "../../lib/state.mjs";
-import { bootstrap } from "../context.mjs";
+import { bootstrap, refreshConfigModelDefaults } from "../context.mjs";
 import { readHarnessChoices, recordHarnessChoice } from "../harness-consent.mjs";
 import { assertNotCheckoutWrite, loadAdapter, unknownHarness } from "./common.mjs";
 
@@ -33,6 +33,9 @@ export async function run({ positional, flags }, ctx) {
       touch: (f) => progress(`  would write  ${f}`),
       external: (d, undo) => progress(`  would register  ${d}  (undo: ${undo})`),
     };
+    // The real run's bootstrap moves an older kit config to the current model
+    // defaults; that write is part of the plan too.
+    refreshConfigModelDefaults(kit, txNoop);
     adapter.apply(kit, txNoop, (m) => progress("  " + m));
     // The decision the real run records (and writes) is part of the plan.
     const choices = readHarnessChoices(kit);

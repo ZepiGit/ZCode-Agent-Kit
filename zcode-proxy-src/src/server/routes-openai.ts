@@ -16,15 +16,17 @@ export async function handleChatCompletions(
 
 /**
  * Models the endpoint may advertise: the registry intersected with the
- * configured whitelist (config.models). The whitelist may contain ids the
- * registry does not know — those are forwarded at request time but are NOT
- * advertised (no invented specs for unknown ids).
+ * configured whitelist (config.models), in the whitelist's order — clients
+ * that take the first listed model as their default get the configured main
+ * model, not whichever the registry happens to list first. The whitelist may
+ * contain ids the registry does not know — those are forwarded at request
+ * time but are NOT advertised (no invented specs for unknown ids).
  */
 export function advertisedModels(config?: Pick<ProxyConfig, "models">) {
   const allowed = config?.models;
   if (!allowed || allowed.length === 0) return MODELS;
-  const allow = new Set(allowed);
-  return MODELS.filter((m) => allow.has(m.id));
+  const byId = new Map(MODELS.map((m) => [m.id, m]));
+  return [...new Set(allowed)].flatMap((id) => byId.get(id) ?? []);
 }
 
 /** Handle GET /v1/models — return the model list in OpenAI format. */

@@ -9,6 +9,12 @@ Prerelease tags (`v0.2.22-account-rotator.*`) are folded into the next stable ve
 
 ## [Unreleased]
 
+### Changed
+
+- Replace GLM-5.3 with GLM-5.4 as the kit's flagship model (glm-5.3-flash stays): the start-plan catalog no longer lists plain glm-5.3, and ZCode 4.0.0 ships a draftModelMigration onto GLM-5.4. Every adapter default (Claude Code, Codex, Aider, Continue, Goose, Kilo, OMP, OpenCode, pi, Cline), the connection card, the models-command registry fallback, the config template and the docs now name `glm-5.4`; glm-5.3 stays in the proxy's catalog for forwarding compatibility with existing configs. The proxy's reasoning-effort contract (output_config.effort × thinking budgets, levels low/high/max, default max) extends to glm-5.4 per the ZCode 4.0.0 catalog rules and host model list; budgets mirror the GLM-5.3 wire capture
+- Setup, `zcode-kit update` (which runs setup) and `zcode-kit integrate` move an existing `proxy/config.yaml` whose model lines are still the previous kit defaults (glm-5.3 + glm-5.3-flash) to glm-5.4, and `integrate --dry-run` lists that write; `doctor --fix` does the same when it re-aligns a stale proxy key. A model list the user changed is left as it is, and the change applies at the next proxy start
+- `/v1/models` lists the configured models in the configured order, so a client that takes the first listed model gets the configured main model
+
 ### Added
 
 - Cap the proxy's parallel model requests, so the gateway's per-account lane limit is never hit: six run at once by default, the rest wait in arrival order, and `ZCODE_PROXY_MAX_PARALLEL` (0 = unlimited) changes the cap

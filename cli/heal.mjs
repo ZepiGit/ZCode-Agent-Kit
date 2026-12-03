@@ -9,6 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:net';
 import { spawnSync } from 'node:child_process';
 import { createCtx } from './context.mjs';
+import { migrateKitModelDefaults } from './config-migration.mjs';
 import { diagnoseQuota } from './quota-diagnostics.mjs';
 export { diagnoseQuota, isQuotaSnapshot } from './quota-diagnostics.mjs';
 import { acquireLock, releaseLock, beginTransaction, rollbackTransaction } from '../lib/transaction.mjs';
@@ -227,9 +228,12 @@ async function alignOfflineKey(ctx, tx) {
   // Entire known template, not a substring marker, is the ownership boundary.
   // Comment and blank lines do not count: a release that only documents new
   // optional keys in the template must not make every existing config "custom".
+  // A config from the template before the GLM-5.4 switch is still the kit's
+  // own: it is compared, and written back, with its model defaults migrated.
   const normalize = s => s.replace(/\r\n/g, '\n').split('\n').filter(line => !/^\s*(#.*)?$/.test(line)).join('\n')
     .replace(/^  port: \d+$/m, '  port: PORT').replace(/^  proxyApiKey: "[A-Za-z0-9_-]+"$/m, '  proxyApiKey: "KEY"');
-  if (normalize(text) !== normalize(readFileSync(ctx.configExample, 'utf8'))) throw new Error('custom or corrupt proxy config; automatic repair requires an unambiguous kit template');
+  const migrated = migrateKitModelDefaults(text);
+  if (normalize(migrated) !== normalize(readFileSync(ctx.configExample, 'utf8'))) throw new Error('custom or corrupt proxy config; automatic repair requires an unambiguous kit template');
   // Holding an exclusive loopback bind while replacing the config proves no
   // listener was present and avoids racing a start on this same port.
   const reservation = createServer();
@@ -243,7 +247,7 @@ async function alignOfflineKey(ctx, tx) {
     // block every later repair with EEXIST.
     tx.touch(ctx.config);
     const temp = `${ctx.config}.zcode-staging-${process.pid}-${randomBytes(6).toString('hex')}`;
-    writeFileSync(temp, text.replace(keys[0][0], `  proxyApiKey: "${key}"`), { flag: 'wx', mode: 0o600 });
+    writeFileSync(temp, migrated.replace(keys[0][0], `  proxyApiKey: "${key}"`), { flag: 'wx', mode: 0o600 });
     try { renameSync(temp, ctx.config); } finally { rmSync(temp, { force: true }); }
   } finally { await new Promise(resolve => reservation.close(resolve)); }
 }

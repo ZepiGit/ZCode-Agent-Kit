@@ -25,7 +25,7 @@ function zcodeProvider(ctx) {
       apiKey: "{env:ZCODE_PROXY_KEY}",
     },
     models: {
-      "glm-5.3": { name: "GLM-5.3", limit: { context: 1000000, output: 128000 } },
+      "glm-5.4": { name: "GLM-5.4", limit: { context: 1000000, output: 128000 } },
       "glm-5.3-flash": {
         name: "GLM-5.3-Flash", limit: { context: 1000000, output: 128000 },
         // Without modalities the model gets OpenCode's text-only defaults and
@@ -114,7 +114,7 @@ export default {
     try {
       const doc = parseJsonc(readFileSync(target, "utf8"));
       const models = Object.keys(doc.provider?.zcode?.models ?? {});
-      return [{ name: "opencode provider registered", ok: models.includes("glm-5.3"), detail: `models: ${models.join(", ")}` }];
+      return [{ name: "opencode provider registered", ok: models.includes("glm-5.4"), detail: `models: ${models.join(", ")}` }];
     } catch (err) {
       return [{ name: "opencode provider registered", ok: false, detail: err.message }];
     }

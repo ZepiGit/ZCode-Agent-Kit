@@ -13,12 +13,12 @@
 [0m[K
 [90m╭─ [0m[1mLogs[0m[90m (62)[0m[90m ─────────────────────────────────────────── [0m[33m▼ 25 more · g follow[0m[90m ─╮[0m[0m[K
 [90m│[0m   r028 OAI glm-5.3-flash 200 stream 496ms→4.8s 1268tok 178t/s                [90m│[0m[0m[K
-[90m│[0m   r029 ANT glm-5.3 200 stream 503ms→4.9s 1299tok 179t/s                      [90m│[0m[0m[K
+[90m│[0m   r029 ANT glm-5.4 200 stream 503ms→4.9s 1299tok 179t/s                      [90m│[0m[0m[K
 [90m│[0m   r030 OAI glm-5.3-flash 200 stream 510ms→5.0s 1330tok 180t/s                [90m│[0m[0m[K
-[90m│[0m   r031 ANT glm-5.3 200 stream 517ms→5.1s 1361tok 181t/s                      [90m│[0m[0m[K
+[90m│[0m   r031 ANT glm-5.4 200 stream 517ms→5.1s 1361tok 181t/s                      [90m│[0m[0m[K
 [90m│[0m   r032 OAI glm-5.3-flash 200 stream 524ms→5.2s 1392tok 182t/s                [90m│[0m[0m[K
-[90m│[0m   r033 ANT glm-5.3 200 stream 531ms→5.3s 1423tok 183t/s                      [90m│[0m[0m[K
+[90m│[0m   r033 ANT glm-5.4 200 stream 531ms→5.3s 1423tok 183t/s                      [90m│[0m[0m[K
 [90m│[0m   r034 OAI glm-5.3-flash 200 stream 538ms→5.4s 1454tok 184t/s                [90m│[0m[0m[K
-[90m│[0m   r035 ANT glm-5.3 200 stream 545ms→5.5s 1485tok 185t/s                      [90m│[0m[0m[K
+[90m│[0m   r035 ANT glm-5.4 200 stream 545ms→5.5s 1485tok 185t/s                      [90m│[0m[0m[K
 [90m╰──────────────────────────────────────────────────────────────────────────────╯[0m[0m[K
   [90m↑↓ scroll[0m[90m · [0m[90m[s] start/stop[0m[90m · [0m[90m[l] login[0m[90m · [0m[90m[o] logout[0m[90m · [0m[90m[g] follow[0m[90m · [0m[90m[q] quit[0m[0m[K[0m[J

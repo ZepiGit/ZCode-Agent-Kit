@@ -30,10 +30,10 @@ export async function run(ctx) {
   const nA = ctx.long ? 20_000 : 2_000;
   for (let i = 0; i < nA; i += 4) {
     await Promise.all([
-      post("/v1/chat/completions", { model: "glm-5.3", messages: [{ role: "user", content: `[[mock:ok]] ${i}` }] }),
+      post("/v1/chat/completions", { model: "glm-5.4", messages: [{ role: "user", content: `[[mock:ok]] ${i}` }] }),
       post("/v1/messages", { model: "glm-5.3-flash", max_tokens: 16, stream: true, messages: [{ role: "user", content: `[[mock:ok]] ${i}` }] }),
-      post("/v1/messages", { model: "glm-5.3", max_tokens: 16, messages: [{ role: "user", content: `[[mock:err:500]] ${i}` }] }),
-      post("/v1/messages", { model: "glm-5.3", max_tokens: 16, messages: [{ role: "user", content: `[[mock:err:429]] ${i}` }] }),
+      post("/v1/messages", { model: "glm-5.4", max_tokens: 16, messages: [{ role: "user", content: `[[mock:err:500]] ${i}` }] }),
+      post("/v1/messages", { model: "glm-5.4", max_tokens: 16, messages: [{ role: "user", content: `[[mock:err:429]] ${i}` }] }),
     ]);
     ctx.setProgress(i + 4);
   }
@@ -42,7 +42,7 @@ export async function run(ctx) {
   // filler is appended by us (no secret content), the proxy keeps logging.
   appendFileSync(logFile, `${"#".repeat(1023)}\n`.repeat(6 * 1024));
   const beforeMore = size();
-  for (let i = 0; i < 400; i++) await post("/v1/messages", { model: "glm-5.3", max_tokens: 16, messages: [{ role: "user", content: `[[mock:err:500]] tail ${i}` }] });
+  for (let i = 0; i < 400; i++) await post("/v1/messages", { model: "glm-5.4", max_tokens: 16, messages: [{ role: "user", content: `[[mock:err:500]] tail ${i}` }] });
   const whileRunning = size();
   ctx.note("proxyLog", { requests: nA, bytesPerRequest: Number(bytesPerRequest.toFixed(1)), mbPer100kRequests: Number(((bytesPerRequest * 100_000) / 1048576).toFixed(1)), sizeAfterFillerMB: Number((beforeMore / 1048576).toFixed(2)), sizeWhileRunningMB: Number((whileRunning / 1048576).toFixed(2)), rotatedWhileRunning: whileRunning < beforeMore });
 
@@ -51,7 +51,7 @@ export async function run(ctx) {
   const input = "r".repeat(64 * 1024);
   const nB = ctx.long ? 4000 : 1500;
   for (let i = 0; i < nB; i += 4) {
-    await Promise.all([0, 1, 2, 3].map((k) => post("/v1/responses", { model: "glm-5.3", input: `${input} [[mock:ok]] ${i + k}` })));
+    await Promise.all([0, 1, 2, 3].map((k) => post("/v1/responses", { model: "glm-5.4", input: `${input} [[mock:ok]] ${i + k}` })));
     ctx.setProgress(nA + i + 4);
   }
   await new Promise((r) => setTimeout(r, 5000));

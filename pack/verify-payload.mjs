@@ -27,6 +27,9 @@ const FORBIDDEN_FILES = [
 const REQUIRED_FILES = [
   "cli/zcode-kit.mjs",
   "cli/heal.mjs",
+  // The kit's model defaults and the migration of an older config to them.
+  "cli/connection-details.mjs",
+  "cli/config-migration.mjs",
   "lib/transaction.mjs",
   "cli/adapters/omp.mjs",
   "cli/adapters/pi.mjs",
