@@ -36,7 +36,7 @@ const SKIP_DIRS = new Set([
  * no test and no package script runs them (the guard test proves it).
  */
 export const MANUAL_TOOLS = Object.freeze([
-  "tests/effort-matrix-live.mjs", "tests/keycheck.mjs", "tests/mock-upstream.mjs", "tests/verify-glm53.mjs",
+  "tests/effort-matrix-live.mjs", "tests/keycheck.mjs", "tests/mock-upstream.mjs", "tests/verify-glm54.mjs",
 ]);
 
 /** Scanned for nothing: the guard's own test holds every violating form as a vector. */

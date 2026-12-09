@@ -417,7 +417,7 @@ test("auth status logged out on a TTY: a WARN block with the kit's login command
 
 // ------------------------------------------------------------------ models
 
-const LIST_BYTES = "glm-5.3\nglm-5.2\n";
+const LIST_BYTES = "glm-5.4\nglm-5.2\n";
 
 function modelsCtx(t, { key = "UXFIXTURE-not-a-secret-0000000000000000000" } = {}) {
   const requests = [];
@@ -431,7 +431,7 @@ function modelsCtx(t, { key = "UXFIXTURE-not-a-secret-0000000000000000000" } = {
       spawnSync: () => assert.fail("models spawns nothing"),
       fetch: async (url, init) => {
         requests.push({ url, authorization: init?.headers?.authorization });
-        return { ok: true, status: 200, json: async () => ({ object: "list", data: [{ id: "glm-5.3" }, { id: "glm-5.2" }] }) };
+        return { ok: true, status: 200, json: async () => ({ object: "list", data: [{ id: "glm-5.4" }, { id: "glm-5.2" }] }) };
       },
       progress: () => assert.fail("models streams nothing"),
       progressError: () => assert.fail("models streams nothing"),
@@ -459,8 +459,8 @@ test("models --json: the same document bytes, through Out json records", async (
   const { ctx } = modelsCtx(t);
   const { exitCode, records } = await (await load("models")).run(args(["models"], { json: true }), ctx);
   assert.equal(exitCode, 0);
-  assert.deepEqual(records, [{ kind: "json", value: { models: ["glm-5.3", "glm-5.2"], source: "proxy" } }]);
-  assert.equal(renderLikeEntry("pipe", records).stdout, `${JSON.stringify({ models: ["glm-5.3", "glm-5.2"], source: "proxy" }, null, 2)}\n`);
+  assert.deepEqual(records, [{ kind: "json", value: { models: ["glm-5.4", "glm-5.2"], source: "proxy" } }]);
+  assert.equal(renderLikeEntry("pipe", records).stdout, `${JSON.stringify({ models: ["glm-5.4", "glm-5.2"], source: "proxy" }, null, 2)}\n`);
 });
 
 test("models --show-key: the warning on stderr, the key alone on stdout, bytes unchanged (snapshots)", async (t) => {
@@ -483,7 +483,7 @@ test("models: a down proxy keeps today's registry snapshot bytes, exit 0 (snapsh
   ctx.fetch = async () => { throw new Error("fetch failed"); };
   const { exitCode, records } = await (await load("models")).run(args(["models"]), ctx);
   assert.equal(exitCode, 0);
-  assert.equal(renderLikeEntry("pipe", records).stdout, "glm-5.3\nglm-5.3-flash\n");
+  assert.equal(renderLikeEntry("pipe", records).stdout, "glm-5.4\nglm-5.3-flash\n");
   for (const variant of Object.keys(C3_VARIANTS)) {
     const { stdout, stderr } = renderLikeEntry(variant, records);
     matchSnapshot(`cli/models/models-json-down/${variant}.out`, normaliseSnapshot(stdout));

@@ -104,7 +104,7 @@ Connection details (local ZCode proxy, running and verified)
   OpenAI-compatible base URL:    http://127.0.0.1:8457/v1   (POST /chat/completions, POST /responses, GET /models)
   Anthropic-compatible base URL: http://127.0.0.1:8457      (POST /v1/messages)
   API key (Bearer / x-api-key):  <your local proxy key>
-  Model IDs:                     glm-5.3, glm-5.3-flash
+  Model IDs:                     glm-5.4, glm-5.3-flash
 ```
 
 クライアントの API 形式に合うベース URL を入力し、キーを API キーまたは認証トークンとして入力し、モデル ID のいずれか 1 つを入力します。接続情報は、`zcode-kit proxy status` でもう一度表示できます。キーの全体が表示されるのは、対話的なターミナルだけです。スクリプト向けには、`zcode-kit models --show-key` がキーを出力します。ポートは `proxy/config.yaml` の設定に従います。
@@ -116,7 +116,7 @@ omp --model zcode/glm-5.3-flash
 zcode-kit run claude-code -- --model glm-5.3-flash
 ```
 
-テキストには `glm-5.3`、テキストと画像には `glm-5.3-flash` を使います。画像を扱えるかどうかは、アシスタントにも左右されます。
+テキストには `glm-5.4`、テキストと画像には `glm-5.3-flash` を使います。画像を扱えるかどうかは、アシスタントにも左右されます。
 
 Flash は常に thinking を使用します。thinking を無効にするリクエストは、`low` レベルで送信されます。`high` と `max` はそのまま渡されます。OMP では、`--thinking low`、`--thinking high`、`--thinking max` のいずれかでレベルを選びます。[effort レベルの対応表](EFFORT_MAPPING.md) を参照してください。
 
@@ -129,7 +129,7 @@ kit は MCP ブリッジを登録することもできます。MCP ブリッジ�
 | --- | --- |
 | OpenCode | `zcode-kit run opencode -- .` を実行し、ZCode のモデルを選びます。 |
 | Aider | `zcode-kit run aider -- --model openai/glm-5.3-flash` を実行します。 |
-| pi | プロキシを起動してから、`pi --model zcode/glm-5.3` を実行します。 |
+| pi | プロキシを起動してから、`pi --model zcode/glm-5.4` を実行します。 |
 | Goose | プロキシを起動してから、`goose session --provider zcode` を実行します。 |
 | Continue | Continue の設定が作成されるように、Continue を一度開きます。`zcode-kit integrate continue` を実行してプロキシを起動し、UI でモデルを選びます。 |
 | Cline / Kilo Code | セットアップは、設定値を `generated/cline-zcode-values.md` または `generated/kilo-zcode-values.md` に書き出します。その値を拡張機能の設定にコピーし、プロキシを起動します。 |
@@ -201,7 +201,7 @@ Exit codes: 0 ok · 1 checks failed · 2 runtime error · 3 port/foreign conflic
 
 ## kit の更新または削除
 
-**更新**：`zcode-kit update` を実行します。リリース版インストールでは、最新のリリースをダウンロードし、その SHA-256 チェックサムを検証して、その場で更新します。npm インストールでは、パッケージを再インストールします。git チェックアウトでは、`origin/main` まで fast-forward します。プロキシキー、設定、ログ、バックアップ、アカウントは保持されます。`zcode-kit update --version vX.Y.Z` は、指定したバージョンをインストールします。プロキシは、ファイルが変更される前に停止され、その後に再び起動されます。
+**更新**：`zcode-kit update` を実行します。リリース版インストールでは、最新のリリースをダウンロードし、その SHA-256 チェックサムを検証して、その場で更新します。npm インストールでは、パッケージを再インストールします。git チェックアウトでは、`origin/main` まで fast-forward します。プロキシキー、設定、ログ、バックアップ、アカウントは保持されます。ただし、kit のモデル既定値（glm-5.3、glm-5.3-flash）を一度も変更していない場合に限り、それが glm-5.4 に切り替わります。`zcode-kit update --version vX.Y.Z` は、指定したバージョンをインストールします。プロキシは、ファイルが変更される前に停止され、その後に再び起動されます。
 
 0.2.x から更新する場合：更新する**前に** Node.js 24 以降をインストールしてください。更新そのものは古い Node.js でも実行されますが、それに続くセットアップは、古い Node.js では実行を拒否します。
 

@@ -62,7 +62,7 @@ export const PRIMITIVE_FIXTURES = {
     },
   ]),
   "connection-running": (out) => renderRecords(out, [
-    { kind: "connection", facts: { port: 18458, key: KEY, models: ["glm-5.3", "glm-5.3-flash"], modelsSource: "live", source: "running" }, reveal: true },
+    { kind: "connection", facts: { port: 18458, key: KEY, models: ["glm-5.4", "glm-5.3-flash"], modelsSource: "live", source: "running" }, reveal: true },
   ]),
   "connection-configured-exposed": (out) => renderRecords(out, [
     { kind: "connection", facts: { port: 18458, key: KEY, host: "0.0.0.0", source: "configured" }, reveal: false },
@@ -76,7 +76,7 @@ export const PRIMITIVE_FIXTURES = {
     { kind: "state", status: "warn", text: "not answering (pid 4242 is alive)" },
   ]),
   "connection-verbose": (out) => renderRecords(out, [
-    { kind: "connection", facts: { port: 18458, key: KEY, models: ["glm-5.3", "glm-5.3-flash"], modelsSource: "config", source: "running" }, reveal: false, verbose: true },
+    { kind: "connection", facts: { port: 18458, key: KEY, models: ["glm-5.4", "glm-5.3-flash"], modelsSource: "config", source: "running" }, reveal: false, verbose: true },
   ]),
   "next": (out) => renderRecords(out, [
     { kind: "next", commands: ["zcode-kit proxy start", "zcode-kit doctor --fix"] },
@@ -89,7 +89,7 @@ export const PRIMITIVE_FIXTURES = {
     { kind: "note", text: "Account Rotator disabled" },
   ]),
   "data-json": (out) => renderRecords(out, [
-    { kind: "data", text: "r001 ANT glm-5.3 200 stream 812ms→6.4s 1830tok 286t/s" },
+    { kind: "data", text: "r001 ANT glm-5.4 200 stream 812ms→6.4s 1830tok 286t/s" },
     { kind: "data", text: "line with its own newline\n" },
     { kind: "json", value: { ok: true, failed: 0, checks: [{ name: "bun available", ok: true }] } },
   ]),

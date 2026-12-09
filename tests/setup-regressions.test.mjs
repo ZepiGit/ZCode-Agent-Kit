@@ -277,6 +277,7 @@ test("omp adapter takes over legacy zcode-omp-integration managed block", async 
   const models1 = readFileSync(modelsYml, "utf8");
   assert.doesNotMatch(models1, /zcode-omp-integration/, "legacy markers and content gone");
   assert.match(models1, /# >>> zcode-kit \(managed block\)/, "kit block present");
+  assert.match(models1, /- id: glm-5\.4$/m, "legacy main model refreshed");
   assert.equal((models1.match(/^  zcode:$/gm) ?? []).length, 1, "exactly one zcode provider entry");
   assert.match(models1, /LiteLLMFree:/, "unrelated provider preserved");
   assert.match(models1, /apiKey: "[A-Za-z0-9_-]+"/, "literal key in place (old root path gone)");

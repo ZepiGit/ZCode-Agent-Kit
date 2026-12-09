@@ -11,6 +11,7 @@ import { stateDirectory, ensureState } from "../lib/state.mjs";
 import { commitFile } from "../lib/edit.mjs";
 import { lineEndingOf, withLineEndingsOf } from "../lib/line-endings.mjs";
 import { CURRENT_APP_VERSION, migrateRetiredAppVersion } from "./client-identity.mjs";
+import { migrateKitModelDefaults } from "./config-migration.mjs";
 
 export function kitRoot() {
   return resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -203,6 +204,22 @@ function migrateInstalledAppVersion(ctx, log) {
   return true;
 }
 
+/**
+ * Move an existing proxy/config.yaml that still carries the previous kit model
+ * defaults to the current ones (cli/config-migration.mjs). Returns whether the
+ * config needs the change. Under ctx.dryRun nothing is written and commitFile
+ * reports the would-write through tx.touch.
+ */
+export function refreshConfigModelDefaults(ctx, tx, log = console.log) {
+  if (!existsSync(ctx.config)) return false;
+  const current = readFileSync(ctx.config, "utf8");
+  const migrated = migrateKitModelDefaults(current);
+  if (migrated === current) return false;
+  commitFile(ctx, tx, ctx.config, migrated);
+  if (!ctx.dryRun) log("  proxy/config.yaml: kit default model glm-5.3 -> glm-5.4 (glm-5.3-flash and all other settings kept; applies at the next proxy start)");
+  return true;
+}
+
 /** Bootstrap the kit's own runtime files. Idempotent; transaction-aware via ctx.tx. */
 export function bootstrap(ctx, log = console.log) {
   log("== bootstrap ==");
@@ -228,8 +245,10 @@ export function bootstrap(ctx, log = console.log) {
     if (/proxyApiKey: "GENERATE_ME"/.test(filled)) throw new Error("config template key substitution failed");
     commitFile(ctx, ctx.tx ?? { touch() {} }, ctx.config, filled);
     log("  wrote proxy/config.yaml from example");
-  } else if (!migrateInstalledAppVersion(ctx, log)) {
-    log("  proxy/config.yaml already present — left untouched");
+  } else {
+    const appVersionMigrated = migrateInstalledAppVersion(ctx, log);
+    const modelDefaultsMigrated = refreshConfigModelDefaults(ctx, ctx.tx ?? { touch() {} }, log);
+    if (!appVersionMigrated && !modelDefaultsMigrated) log("  proxy/config.yaml already present — left untouched");
   }
 
   ensureDeps(ctx, "proxy", ctx.proxySrc, log);

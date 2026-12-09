@@ -32,7 +32,7 @@ zcode-kit rollback                          # undoes the most recent change
 | Assistant (id) | Setup writes | Start it with | Tested with a model reply |
 |---|---|---|---|
 | OMP (`omp`) | provider `zcode` in `~/.omp/agent/models.yml`, an autostart extension | `omp --model zcode/glm-5.3-flash` | Windows, version 18.2.9 |
-| pi (`pi`) | provider `zcode` in `~/.pi/agent/models.json` | `zcode-kit proxy start`, then `pi --model zcode/glm-5.3` | Windows, version 0.85.0 |
+| pi (`pi`) | provider `zcode` in `~/.pi/agent/models.json` | `zcode-kit proxy start`, then `pi --model zcode/glm-5.4` | Windows, version 0.85.0 |
 | Claude Code (`claude-code`) | `generated/claude-zcode-settings.json` | `zcode-kit run claude-code -- <args>` | Windows, version 2.1.278 |
 | Codex CLI (`codex`) | `generated/codex-home/config.toml` | `zcode-kit run codex -- <args>` | Windows, version 0.155.1 |
 | OpenCode (`opencode`) | provider `zcode` in OpenCode's configuration file | `zcode-kit run opencode -- <args>` | Windows, version 1.18.29 |
@@ -62,11 +62,11 @@ pi does not start the proxy itself. The entry uses the Anthropic messages format
 
 ### Claude Code
 
-`~/.claude/settings.json` is not changed. `zcode-kit run claude-code -- <args>` runs `claude --settings <generated file> <args>`, so only that call goes to ZCode and plain `claude` works as before. The settings use `glm-5.3` as the main model and `glm-5.3-flash` as the small, fast model; add `--model glm-5.3-flash` to use Flash throughout. Anthropic does not officially support Claude Code with models other than Claude.
+`~/.claude/settings.json` is not changed. `zcode-kit run claude-code -- <args>` runs `claude --settings <generated file> <args>`, so only that call goes to ZCode and plain `claude` works as before. The settings use `glm-5.4` as the main model and `glm-5.3-flash` as the small, fast model; add `--model glm-5.3-flash` to use Flash throughout. Anthropic does not officially support Claude Code with models other than Claude.
 
 ### Codex CLI
 
-`zcode-kit run codex -- <args>` sets `CODEX_HOME` to `generated/codex-home` for that call; `~/.codex` and plain `codex` stay as they are. Because it is a separate home, your own Codex settings, skills, rules and MCP servers do not apply there. Its `config.toml` uses the Responses API with `glm-5.3` as the default model and always contains an entry for the kit's MCP bridge. On Windows it also sets `sandbox = "unelevated"` under `[windows]`.
+`zcode-kit run codex -- <args>` sets `CODEX_HOME` to `generated/codex-home` for that call; `~/.codex` and plain `codex` stay as they are. Because it is a separate home, your own Codex settings, skills, rules and MCP servers do not apply there. Its `config.toml` uses the Responses API with `glm-5.4` as the default model and always contains an entry for the kit's MCP bridge. On Windows it also sets `sandbox = "unelevated"` under `[windows]`.
 
 ### OpenCode
 
@@ -74,11 +74,11 @@ Setup edits the file named by `OPENCODE_CONFIG`, otherwise `opencode.jsonc` or `
 
 ### Aider
 
-`zcode-kit run aider` sets `OPENAI_API_BASE` and `OPENAI_API_KEY` for that one process; nothing is set system-wide and `~/.aider.conf.yml` is not touched. Without arguments it runs `aider --model openai/glm-5.3`. With arguments, name the model yourself, for example `zcode-kit run aider -- --model openai/glm-5.3-flash`. `generated/aider-zcode.env` holds the same values for manual use.
+`zcode-kit run aider` sets `OPENAI_API_BASE` and `OPENAI_API_KEY` for that one process; nothing is set system-wide and `~/.aider.conf.yml` is not touched. Without arguments it runs `aider --model openai/glm-5.4`. With arguments, name the model yourself, for example `zcode-kit run aider -- --model openai/glm-5.3-flash`. `generated/aider-zcode.env` holds the same values for manual use.
 
 ### Continue
 
-Setup appends "ZCode GLM-5.3" and "ZCode GLM-5.3-Flash" in a marked block at the end of the `models:` list; existing models stay. Setup skips Continue when `config.yaml` does not exist; once it does, run `zcode-kit integrate continue`. A `models:` list written on one line with entries is not edited; rewrite it as a block list first.
+Setup appends "ZCode GLM-5.4" and "ZCode GLM-5.3-Flash" in a marked block at the end of the `models:` list; existing models stay. Setup skips Continue when `config.yaml` does not exist; once it does, run `zcode-kit integrate continue`. A `models:` list written on one line with entries is not edited; rewrite it as a block list first.
 
 ### Goose
 
@@ -121,14 +121,14 @@ Any client that speaks the OpenAI or Anthropic API can use the proxy without an 
 # OpenAI format
 base_url: http://127.0.0.1:8457/v1
 api_key: <local proxy key>
-model: glm-5.3            # or glm-5.3-flash
+model: glm-5.4            # or glm-5.3-flash
 ```
 
 ```yaml
 # Anthropic format
 base_url: http://127.0.0.1:8457
 auth_token: <local proxy key>
-model: glm-5.3
+model: glm-5.4
 ```
 
 The proxy serves `POST /v1/messages` (Anthropic), `POST /v1/chat/completions` and `POST /v1/responses` (OpenAI), `GET /v1/models`, `GET /health` and `GET /quota`. All of them need the key, as `Authorization: Bearer <key>` or as `x-api-key`.

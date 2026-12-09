@@ -21,18 +21,18 @@ export default {
       env: {
         ANTHROPIC_BASE_URL: `http://127.0.0.1:${port}`,
         ANTHROPIC_AUTH_TOKEN: ctx.key(),
-        ANTHROPIC_MODEL: "glm-5.3",
+        ANTHROPIC_MODEL: "glm-5.4",
         ANTHROPIC_SMALL_FAST_MODEL: "glm-5.3-flash",
         ANTHROPIC_DEFAULT_HAIKU_MODEL: "glm-5.3-flash",
-        ANTHROPIC_DEFAULT_SONNET_MODEL: "glm-5.3",
-        ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.3",
+        ANTHROPIC_DEFAULT_SONNET_MODEL: "glm-5.4",
+        ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-5.4",
         // glm-* models are not in Claude Code's built-in catalog; declare the
         // real context window so auto-compact math and window enforcement match.
         CLAUDE_CODE_MAX_CONTEXT_TOKENS: "1000000",
         // Effort is deliberately not declared (CLAUDE_CODE_ALWAYS_ENABLE_EFFORT,
         // ANTHROPIC_DEFAULT_*_MODEL_SUPPORTED_CAPABILITIES): Claude Code would send
         // its own levels incl. medium/xhigh, which the proxy passes through
-        // unchanged on /v1/messages and which are not verified for glm-5.3.
+        // unchanged on /v1/messages and which are not verified for glm-5.4.
       },
     };
     // Kit-owned generated artifact: recorded so uninstall can remove it.

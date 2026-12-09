@@ -1,7 +1,13 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { MODELS } from '../provider/models.js';
 const html = readFileSync(new URL('./webui.txt', import.meta.url), 'utf8');
+
+test('WebUI fallback models match the proxy catalog in order', () => {
+  const catalog = html.match(/var KNOWN_MODELS = (\[[^\]]*\]);/)?.[1] ?? '';
+  expect(JSON.parse(catalog)).toEqual(MODELS.map(({ id }) => id));
+});
 
 test('WebUI does not load remote scripts into the credential origin', () => {
   expect(html).not.toMatch(/<script[^>]+src=["']https?:/);

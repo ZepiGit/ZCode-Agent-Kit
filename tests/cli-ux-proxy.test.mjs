@@ -66,7 +66,7 @@ const f = JSON.parse(readFileSync(new URL("../fixture.json", import.meta.url), "
 export async function readProxyStatus() { return f.status; }
 export async function readConnectionFacts({ source }) {
   if (f.factsError) throw new Error(f.factsError);
-  return { port: 18458, models: ["glm-5.3", "glm-5.3-flash"], modelsSource: source === "running" ? "live" : "config", source, host: "127.0.0.1", responsesEnabled: true };
+  return { port: 18458, models: ["glm-5.4", "glm-5.3-flash"], modelsSource: source === "running" ? "live" : "config", source, host: "127.0.0.1", responsesEnabled: true };
 }
 `;
 
@@ -115,7 +115,7 @@ const QUOTA = { ok: true, status: 200, bodyError: null, body: { balances: [
   { showName: "GLM Coding Lite", remainingUnits: 4120, totalUnits: 6000, unitType: "prompts", expiresAt: 1767139200 },
   { showName: "Start Plan Bonus", remainingUnits: 35, totalUnits: 200, unitType: "prompts", expiresAt: 1764460800 },
 ] } };
-const FACTS = { port: 18458, models: ["glm-5.3", "glm-5.3-flash"], modelsSource: "live", source: "running", host: "127.0.0.1", responsesEnabled: true };
+const FACTS = { port: 18458, models: ["glm-5.4", "glm-5.3-flash"], modelsSource: "live", source: "running", host: "127.0.0.1", responsesEnabled: true };
 const PID_RECORD = { pid: 4242, startedMs: 1762420147000, startedIso: "2026-11-06T09:09:07.000Z" };
 const status = (over) => ({ identity: "ours", pidRecord: PID_RECORD, alive: true, port: 18458, portError: null, keyFile: "/kit/.proxykey", details: DETAILS, quota: QUOTA, connection: { source: "running", facts: FACTS, error: null }, ...over });
 
@@ -372,9 +372,9 @@ test("proxy start: the lifecycle runs for this kit, with this kit's manager as t
 const LOG = [
   "[manager 2026-11-06T10:00:00.000Z] starting zcode-proxy ...",
   "zcode-proxy listening on http://127.0.0.1:18458",
-  "r001 ANT glm-5.3 200 stream 812ms→6.4s 1830tok 286t/s",
+  "r001 ANT glm-5.4 200 stream 812ms→6.4s 1830tok 286t/s",
   "r002 OAI glm-5.3-flash 200 stream 390ms→2.1s 402tok 191t/s",
-  "r003 ANT glm-5.3 429 batch 233ms",
+  "r003 ANT glm-5.4 429 batch 233ms",
   "2026-11-06T10:01:00.000Z WARN supervisor memory near cap rss_mb=900",
   `[manager 2026-11-06T10:02:00.000Z] ERROR: proxy exited immediately (code 1). key ${KEY}`,
   "r004 OAI glm-5.3-flash 502 batch 412ms",
@@ -401,7 +401,7 @@ test("proxy logs [n]: raw lines on stdout, redacted, the last n", async (t) => {
 test("proxy logs --level warn|error and --grep <text> filter the lines (A-23, additive)", async (t) => {
   const warn = await logsRun(t, ["proxy", "logs"], { level: "warn" });
   assert.deepEqual(warn.stdout.split("\n").slice(0, -1), [
-    "r003 ANT glm-5.3 429 batch 233ms",
+    "r003 ANT glm-5.4 429 batch 233ms",
     "2026-11-06T10:01:00.000Z WARN supervisor memory near cap rss_mb=900",
     "[manager 2026-11-06T10:02:00.000Z] ERROR: proxy exited immediately (code 1). key <redacted>",
     "r004 OAI glm-5.3-flash 502 batch 412ms",
@@ -414,7 +414,7 @@ test("proxy logs --level warn|error and --grep <text> filter the lines (A-23, ad
   const grep = await logsRun(t, ["proxy", "logs", "1"], { grep: "glm-5.3-flash" });
   assert.deepEqual(grep.stdout.split("\n").slice(0, -1), ["r004 OAI glm-5.3-flash 502 batch 412ms"]);
   const both = await logsRun(t, ["proxy", "logs"], { level: "warn", grep: "ANT" });
-  assert.deepEqual(both.stdout.split("\n").slice(0, -1), ["r003 ANT glm-5.3 429 batch 233ms"]);
+  assert.deepEqual(both.stdout.split("\n").slice(0, -1), ["r003 ANT glm-5.4 429 batch 233ms"]);
   const none = await logsRun(t, ["proxy", "logs"], { grep: "no such text" });
   assert.deepEqual([none.exitCode, none.stdout, none.stderr], [0, "", ""], "no match: nothing, exit 0");
   // The filters see the lines as they are shown: redacted first.

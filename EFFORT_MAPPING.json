@@ -5,7 +5,7 @@
     "displayName": "ZCode"
   },
   "models": {
-    "glm-5.3": {
+    "glm-5.4": {
       "efforts": ["low", "high", "max"]
     },
     "glm-5.3-flash": {

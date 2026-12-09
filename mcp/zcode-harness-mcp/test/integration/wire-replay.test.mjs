@@ -10,8 +10,8 @@
  * were recorded again when a registry note was corrected; nothing else in
  * the recording has been touched since.
  *
- * One answer differs from the recording, to a request no client can validly
- * send (DIVERGED below); the recording itself stays as SDK 1.32.2 wrote it.
+ * The recording stays as SDK 1.32.2 wrote it. Replay accounts for the invalid
+ * tools/call error below and the updated model example in tools/list.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -19,6 +19,24 @@ import { HTTP_REQUESTS, STDIO_SESSIONS, readFixture, recordHttp, recordStdioSess
 
 const stdioFixture = readFixture("legacy-stdio.json");
 const httpFixture = readFixture("legacy-http.json");
+
+// Preserve the historical tools/list digests. The recording pins tools/list by
+// digest only, so the example it holds is named here: a re-record with
+// `wire-transcript.mjs --write` captures the current example, and then
+// RECORDED_EXAMPLE must be set to CURRENT_EXAMPLE, which turns this off.
+// Require the current example before restoring just that string for the byte
+// comparison; every other byte is pinned.
+const CURRENT_EXAMPLE = "zai/GLM-5.4";
+const RECORDED_EXAMPLE = "zai/GLM-5.3";
+/** Added to a failing tools/list comparison: where to look after a re-record. */
+const reRecordHint = (request) => request?.includes('"method":"tools/list"')
+  ? " (after a re-record with wire-transcript.mjs --write, set RECORDED_EXAMPLE to CURRENT_EXAMPLE)" : "";
+function normalizeModelExample(request, answer) {
+  if (RECORDED_EXAMPLE === CURRENT_EXAMPLE || !request?.includes('"method":"tools/list"')) return answer;
+  const example = `"description":"providerId/modelId, e.g. ${CURRENT_EXAMPLE}"`;
+  assert.equal(answer.split(example).length, 2, "tools/list contains the current model example exactly once");
+  return answer.replace(example, example.replace(CURRENT_EXAMPLE, RECORDED_EXAMPLE));
+}
 
 // A tools/call without a tool name. Both SDK lines refuse it with the same
 // schema failure before the bridge's handler runs; SDK 1.x reported it as an
@@ -45,18 +63,18 @@ test("the recorded stdio sessions are the scripted ones", () => {
 for (const session of STDIO_SESSIONS) {
   test(`wire replay, ${session.name}: every answer equals the recording`, async () => {
     const want = stdioFixture.find((s) => s.name === session.name);
-    assert.ok(want, "the session has a recording (re-record with wire-transcript.mjs --write)");
-    const got = await recordStdioSession(session);
+    assert.ok(want, "the session has a recording (re-record with wire-transcript.mjs --write, then set RECORDED_EXAMPLE to CURRENT_EXAMPLE)");
+    const got = await recordStdioSession(session, normalizeModelExample);
     const asked = session.send.filter((line) => JSON.parse(line).id !== undefined);
     assert.equal(got.received.length, asked.length, "one answer per request, nothing else on stdout");
-    for (const [i, line] of got.received.entries()) assert.deepEqual(line, expectedAnswer(asked[i], want.received[i]), `answer to ${asked[i].slice(0, 200)}`);
+    for (const [i, line] of got.received.entries()) assert.deepEqual(line, expectedAnswer(asked[i], want.received[i]), `answer to ${asked[i].slice(0, 200)}${reRecordHint(asked[i])}`);
     assert.equal(got.end, want.end, "nothing was written after the last scripted answer");
   });
 }
 
 test("wire replay, HTTP: every status, header and body equals the recording", async () => {
   assert.deepEqual(httpFixture.map((x) => x.name), HTTP_REQUESTS.map((x) => x.name), "the recording covers the scripted requests (re-record with wire-transcript.mjs --write)");
-  const got = await recordHttp();
+  const got = await recordHttp(HTTP_REQUESTS, normalizeModelExample);
   for (const [i, exchange] of got.entries()) {
     const want = httpFixture[i].response;
     const single = HTTP_REQUESTS[i].body?.startsWith("{") && want.status === 200 && typeof want.body === "string";
@@ -64,7 +82,7 @@ test("wire replay, HTTP: every status, header and body equals the recording", as
       const body = DIVERGED.answer(want.body);
       assert.deepEqual(exchange.response, { status: 200, headers: [`content-length: ${Buffer.byteLength(body)}`, "content-type: application/json"], body }, exchange.name);
     } else {
-      assert.deepEqual(exchange.response, want, exchange.name);
+      assert.deepEqual(exchange.response, want, `${exchange.name}${reRecordHint(HTTP_REQUESTS[i].body)}`);
     }
   }
 });

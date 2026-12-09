@@ -3,9 +3,13 @@
 // The list and the key are data records: they render through the
 // output module with today's exact bytes.
 import { keepRecords, proxyFetch, stderrLine } from "./common.mjs";
+import { DEFAULT_MODEL_IDS } from "../connection-details.mjs";
 
-/** The models the kit's synced registry copy names (the proxy-down answer). */
-const REGISTRY_SNAPSHOT = ["glm-5.3", "glm-5.3-flash"];
+/**
+ * The models the kit's synced registry copy names (the proxy-down answer).
+ * One list with the connection card's fallback, so the two cannot drift apart.
+ */
+const REGISTRY_SNAPSHOT = DEFAULT_MODEL_IDS;
 
 /** @param {{ flags: Record<string, unknown> }} args */
 export async function run({ flags }, ctx) {

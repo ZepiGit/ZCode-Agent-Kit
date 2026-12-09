@@ -50,6 +50,8 @@ function packageFixture(t) {
     "lib/proxy-doctor.mjs",
     // The status record, the log tail and the CLI's report builders, required since ticket 40.
     "lib/proxy-status.mjs", "lib/proxy-logs.mjs", "cli/doctor-report.mjs", "cli/proxy-report.mjs",
+    // The model defaults and the migration of an older config to them.
+    "cli/connection-details.mjs", "cli/config-migration.mjs",
   ]) put(root, path);
   put(root, "zcode-proxy-src/src/runtime.test.ts", "throw new Error('must not ship');\n");
   put(root, "zcode-proxy-src/src/__fixtures__/credential.json", "fixture\n");

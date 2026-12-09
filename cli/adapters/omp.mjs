@@ -147,7 +147,7 @@ function editConfigYaml(ctx, text, extensionPath) {
 function ompProviderBlock(ctx, port, indent = "  ") {
   const rootPath = ctx.root.replace(/\\/g, "/");
   const block = `${MARKER_BEGIN}
-# Provider ZCode — GLM-5.3 / GLM-5.3-Flash via the local zcode-proxy
+# Provider ZCode — GLM-5.4 / GLM-5.3-Flash via the local zcode-proxy
 # (start-plan access). Efforts low/high/max; default max. See EFFORT_MAPPING.md.
   zcode:
     name: ZCode
@@ -156,7 +156,7 @@ function ompProviderBlock(ctx, port, indent = "  ") {
     apiKey: ${JSON.stringify(ctx.key())}
     auth: apiKey
     modelOverrides:
-      glm-5.3:
+      glm-5.4:
         thinking:
           mode: anthropic-budget-effort
           efforts:
@@ -181,8 +181,8 @@ function ompProviderBlock(ctx, port, indent = "  ") {
           supportsContextManagement: false
           replayUnsignedThinking: true
     models:
-      - id: glm-5.3
-        name: GLM-5.3
+      - id: glm-5.4
+        name: GLM-5.4
         reasoning: true
         input:
           - text

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": "offline-config",
   "asOf": "<TS>",
-  "model": "glm-5.3",
+  "model": "glm-5.4",
   "operation": "inference",
   "provider": "zai",
   "plan": "start-plan",

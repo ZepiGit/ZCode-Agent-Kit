@@ -54,7 +54,7 @@ Upstream -----------------------------------------------------------------------
                                               release rev 23
   - SKIP  upstream models (start-plan)        configured but not offered to the
                                               ZCode client for this plan:
-                                              glm-5.3 (offered: glm-5.3-flash,
+                                              glm-5.4 (offered: glm-5.3-flash,
                                               glm-5.2) — may still work;
                                               informational
 

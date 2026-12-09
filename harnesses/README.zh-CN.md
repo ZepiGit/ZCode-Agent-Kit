@@ -34,7 +34,7 @@ zcode-kit rollback                     # 撤销最近一次更改
 | 助手（id） | 设置写入的内容 | 启动方式 | 是否用模型回复测试过 |
 |---|---|---|---|
 | OMP (`omp`) | `~/.omp/agent/models.yml` 中的 provider `zcode`，以及一个自启动扩展 | `omp --model zcode/glm-5.3-flash` | Windows，版本 18.2.9 |
-| pi (`pi`) | `~/.pi/agent/models.json` 中的 provider `zcode` | 先运行 `zcode-kit proxy start`，再运行 `pi --model zcode/glm-5.3` | Windows，版本 0.85.0 |
+| pi (`pi`) | `~/.pi/agent/models.json` 中的 provider `zcode` | 先运行 `zcode-kit proxy start`，再运行 `pi --model zcode/glm-5.4` | Windows，版本 0.85.0 |
 | Claude Code (`claude-code`) | `generated/claude-zcode-settings.json` | `zcode-kit run claude-code -- <args>` | Windows，版本 2.1.278 |
 | Codex CLI (`codex`) | `generated/codex-home/config.toml` | `zcode-kit run codex -- <args>` | Windows，版本 0.155.1 |
 | OpenCode (`opencode`) | OpenCode 配置文件中的 provider `zcode` | `zcode-kit run opencode -- <args>` | Windows，版本 1.18.29 |
@@ -64,11 +64,11 @@ pi 不会自行启动代理。该条目使用 Anthropic messages 格式，你的
 
 ### Claude Code
 
-`~/.claude/settings.json` 不会被修改。`zcode-kit run claude-code -- <args>` 会运行 `claude --settings <生成的文件> <args>`，因此只有这一次调用会发往 ZCode，你平时的 `claude` 照常工作。这份设置把 `glm-5.3` 用作主模型，把 `glm-5.3-flash` 用作小而快的模型；加上 `--model glm-5.3-flash` 可全程使用 Flash。Anthropic 并不正式支持在 Claude Code 中使用 Claude 以外的模型。
+`~/.claude/settings.json` 不会被修改。`zcode-kit run claude-code -- <args>` 会运行 `claude --settings <生成的文件> <args>`，因此只有这一次调用会发往 ZCode，你平时的 `claude` 照常工作。这份设置把 `glm-5.4` 用作主模型，把 `glm-5.3-flash` 用作小而快的模型；加上 `--model glm-5.3-flash` 可全程使用 Flash。Anthropic 并不正式支持在 Claude Code 中使用 Claude 以外的模型。
 
 ### Codex CLI
 
-`zcode-kit run codex -- <args>` 仅在这一次调用中把 `CODEX_HOME` 设为 `generated/codex-home`；`~/.codex` 和你平时的 `codex` 保持原样。由于这是一个单独的 home，你自己的 Codex 设置、skills、规则和 MCP 服务器在其中不生效。其中的 `config.toml` 使用 Responses API，以 `glm-5.3` 为默认模型，并且始终包含 Kit 的 MCP 桥接条目。在 Windows 上，它还会在 `[windows]` 下设置 `sandbox = "unelevated"`。
+`zcode-kit run codex -- <args>` 仅在这一次调用中把 `CODEX_HOME` 设为 `generated/codex-home`；`~/.codex` 和你平时的 `codex` 保持原样。由于这是一个单独的 home，你自己的 Codex 设置、skills、规则和 MCP 服务器在其中不生效。其中的 `config.toml` 使用 Responses API，以 `glm-5.4` 为默认模型，并且始终包含 Kit 的 MCP 桥接条目。在 Windows 上，它还会在 `[windows]` 下设置 `sandbox = "unelevated"`。
 
 ### OpenCode
 
@@ -76,11 +76,11 @@ pi 不会自行启动代理。该条目使用 Anthropic messages 格式，你的
 
 ### Aider
 
-`zcode-kit run aider` 只为这一个进程设置 `OPENAI_API_BASE` 和 `OPENAI_API_KEY`；不会做任何系统级设置，也不会改动 `~/.aider.conf.yml`。不带参数时，它运行 `aider --model openai/glm-5.3`。带参数时请自行指定模型，例如 `zcode-kit run aider -- --model openai/glm-5.3-flash`。`generated/aider-zcode.env` 保存了同样的值，供手动使用。
+`zcode-kit run aider` 只为这一个进程设置 `OPENAI_API_BASE` 和 `OPENAI_API_KEY`；不会做任何系统级设置，也不会改动 `~/.aider.conf.yml`。不带参数时，它运行 `aider --model openai/glm-5.4`。带参数时请自行指定模型，例如 `zcode-kit run aider -- --model openai/glm-5.3-flash`。`generated/aider-zcode.env` 保存了同样的值，供手动使用。
 
 ### Continue
 
-设置会把“ZCode GLM-5.3”和“ZCode GLM-5.3-Flash”放在一个带标记的块中，追加到 `models:` 列表末尾；已有模型会保留。如果 `config.yaml` 不存在，设置会跳过 Continue；文件存在后，请运行 `zcode-kit integrate continue`。写在同一行且带有条目的 `models:` 列表不会被编辑；请先把它改写成块列表。
+设置会把“ZCode GLM-5.4”和“ZCode GLM-5.3-Flash”放在一个带标记的块中，追加到 `models:` 列表末尾；已有模型会保留。如果 `config.yaml` 不存在，设置会跳过 Continue；文件存在后，请运行 `zcode-kit integrate continue`。写在同一行且带有条目的 `models:` 列表不会被编辑；请先把它改写成块列表。
 
 ### Goose
 
@@ -123,14 +123,14 @@ Kit 不会写入 VS Code 为这些扩展保存的存储。设置会写出一个�
 # OpenAI 格式
 base_url: http://127.0.0.1:8457/v1
 api_key: <本地代理密钥>
-model: glm-5.3            # 或 glm-5.3-flash
+model: glm-5.4            # 或 glm-5.3-flash
 ```
 
 ```yaml
 # Anthropic 格式
 base_url: http://127.0.0.1:8457
 auth_token: <本地代理密钥>
-model: glm-5.3
+model: glm-5.4
 ```
 
 代理提供 `POST /v1/messages`（Anthropic）、`POST /v1/chat/completions` 和 `POST /v1/responses`（OpenAI）、`GET /v1/models`、`GET /health` 和 `GET /quota`。它们都需要密钥，通过 `Authorization: Bearer <密钥>` 或 `x-api-key` 发送。

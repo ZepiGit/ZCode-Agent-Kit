@@ -255,8 +255,8 @@ const CARD_VARIANTS = {
 
 test("connection(): the card fits 80 columns in every variant, redacted or revealed, configured or running", () => {
   const facts = [
-    { port: 18458, key: "UXFIXTURE-not-a-secret-0000000000000000000", source: "running", models: ["glm-5.3", "glm-5.3-flash"], modelsSource: "live" },
-    { port: 18458, source: "running", models: ["glm-5.3", "glm-5.3-flash"], modelsSource: "config" },
+    { port: 18458, key: "UXFIXTURE-not-a-secret-0000000000000000000", source: "running", models: ["glm-5.4", "glm-5.3-flash"], modelsSource: "live" },
+    { port: 18458, source: "running", models: ["glm-5.4", "glm-5.3-flash"], modelsSource: "config" },
     { port: 18458, source: "configured", host: "0.0.0.0" },
   ];
   for (const [label, variant] of Object.entries(CARD_VARIANTS)) {
@@ -274,7 +274,7 @@ test("connection(): the card fits 80 columns in every variant, redacted or revea
 
 test("connection(): routes only with verbose; a verified proxy says when its model list came from the configuration", () => {
   const plain = output({ env: UTF8 });
-  plain.out.connection({ port: 18458, source: "running", models: ["glm-5.3"], modelsSource: "config" }, { verbose: true });
+  plain.out.connection({ port: 18458, source: "running", models: ["glm-5.4"], modelsSource: "config" }, { verbose: true });
   assert.equal(plain.stdout.text, [
     "Connection details (manual clients) --------------------------------------------",
     "  OpenAI base URL     http://127.0.0.1:18458/v1",
@@ -282,14 +282,14 @@ test("connection(): routes only with verbose; a verified proxy says when its mod
     "  Anthropic base URL  http://127.0.0.1:18458",
     "  Anthropic routes    POST /v1/messages",
     "  API key             (redacted - print it with: zcode-kit models --show-key)",
-    "  Models              glm-5.3 (configured; live list unavailable)",
+    "  Models              glm-5.4 (configured; live list unavailable)",
     "  State               * running, identity verified",
     "",
   ].join("\n"));
   const terse = output({ env: UTF8 });
-  terse.out.connection({ port: 18458, source: "configured", models: ["glm-5.3"] });
+  terse.out.connection({ port: 18458, source: "configured", models: ["glm-5.4"] });
   assert.doesNotMatch(terse.stdout.text, /routes|POST/);
-  assert.match(terse.stdout.text, /  Models {14}glm-5\.3\n/, "configured: no live-list note");
+  assert.match(terse.stdout.text, /  Models {14}glm-5\.4\n/, "configured: no live-list note");
 });
 
 test("prose without spaces in a wide script (CJK) wraps between characters on a TTY; a long path stays whole", () => {

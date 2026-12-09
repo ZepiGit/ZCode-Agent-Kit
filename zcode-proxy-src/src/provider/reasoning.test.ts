@@ -25,6 +25,23 @@ describe("isGlm53Model", () => {
     expect(isGlm53Model("glm-5.3-flash")).toBe(true);
   });
 
+  it("matches glm-5.4", () => {
+    expect(isGlm53Model("glm-5.4")).toBe(true);
+  });
+
+  it("matches GLM-5.4 case-insensitively", () => {
+    expect(isGlm53Model("GLM-5.4")).toBe(true);
+  });
+
+  it("matches a provider-prefixed glm-5.4", () => {
+    expect(isGlm53Model("zai/glm-5.4")).toBe(true);
+  });
+
+  it("does not match glm-5.40 or glm-5.5", () => {
+    expect(isGlm53Model("glm-5.40")).toBe(false);
+    expect(isGlm53Model("glm-5.5")).toBe(false);
+  });
+
   it("does not match glm-5.2", () => {
     expect(isGlm53Model("glm-5.2")).toBe(false);
   });

@@ -13,7 +13,7 @@
     "reason": "Upstream 1113: insufficient balance/resource package on the native provider route; no model/provider substitution."
   },
   "models": {
-    "glm-5.3": { "contextWindow": 1000000, "maxOutputTokens": 128000, "modalities": ["text"], "efforts": ["low", "high", "max"], "provenance": "ZCode 3.11.2 catalog + live wire probes (see EFFORT_MAPPING.md)" },
+    "glm-5.4": { "contextWindow": 1000000, "maxOutputTokens": 128000, "modalities": ["text"], "efforts": ["low", "high", "max"], "provenance": "ZCode 4.0.0 catalog rules + host model list (levels low/high/max, default max); thinking budgets mirror the GLM-5.3 wire capture; no dedicated live wire probe yet (see EFFORT_MAPPING.md); image input not tested, so advertised text-only" },
     "glm-5.3-flash": { "contextWindow": 1000000, "maxOutputTokens": 128000, "modalities": ["text", "image"], "efforts": ["low", "high", "max"], "provenance": "catalog + live image test through proxy" }
   },
   "adapters": [

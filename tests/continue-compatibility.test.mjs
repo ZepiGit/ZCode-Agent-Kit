@@ -49,7 +49,7 @@ for (const header of ["models: []", "models: [ ] # start empty", "models: []\t# 
     if (header.includes("#")) assert.ok(once.includes(header.slice(header.indexOf("#"))), "header comment survives");
     assert.equal((once.match(/^models:/gm) ?? []).length, 1);
     const doc = parse(once);
-    assert.deepEqual(doc.models.map((m) => m.model), ["glm-5.3", "glm-5.3-flash"]);
+    assert.deepEqual(doc.models.map((m) => m.model), ["glm-5.4", "glm-5.3-flash"]);
     assert.deepEqual(doc.mcpServers, [{ name: "local", command: "node", args: ["server.mjs"] }]);
     assert.ok(doc.models.every((m) => m.apiKey === f.key), "managed models carry the actual local proxy key");
     assert.ok(!f.logs.join("\n").includes(f.key), "credentials are never logged");
@@ -151,7 +151,7 @@ for (const indent of ["", " ", "  ", "    "]) {
     const once = f.read();
     const doc = parse(once);
     assert.deepEqual(doc.models.slice(0, 2), before.models, "user order/default and block scalar stay intact");
-    assert.deepEqual(doc.models.slice(2).map((m) => m.model), ["glm-5.3", "glm-5.3-flash"]);
+    assert.deepEqual(doc.models.slice(2).map((m) => m.model), ["glm-5.4", "glm-5.3-flash"]);
     assert.deepEqual(doc.context, before.context);
     assert.ok(once.startsWith(prefix), "user sequence stays byte-identical");
     assert.ok(once.endsWith(suffix), "sibling keys/comments stay byte-identical");

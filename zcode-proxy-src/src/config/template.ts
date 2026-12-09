@@ -74,6 +74,7 @@ models:
   - glm-5.2
   - glm-5.3
   - glm-5.3-flash
+  - glm-5.4
 
 # Configurable identity headers injected on every upstream request to mimic the
 # ZCode desktop client (User-Agent, X-ZCode-App-Version, X-Title,

@@ -21,6 +21,17 @@ describe("translateRequestAnthropicToOpenAI: output_config.effort", () => {
     expect(result.reasoning_effort).toBe("high");
   });
 
+  it("carries output_config.effort over for glm-5.4 as well", () => {
+    const req: AnthropicMessagesRequest = {
+      model: "glm-5.4",
+      messages: [{ role: "user", content: "Hi" }],
+      max_tokens: 100,
+      output_config: { effort: "max" },
+    };
+
+    expect(translateRequestAnthropicToOpenAI(req).reasoning_effort).toBe("max");
+  });
+
   it("omits reasoning_effort when output_config is absent", () => {
     const req: AnthropicMessagesRequest = {
       model: "glm-5.3",
